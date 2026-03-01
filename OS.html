@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RajeevOS — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;700&family=Cabinet+Grotesk:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ──────────────────────────────────────────────── */
+:root{
+  --bg:#0b0d12;
+  --surface:#13161e;
+  --surface2:#1c2030;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --blue:#64d2ff;
+  --blue2:#3b9eff;
+  --green:#5effa3;
+  --amber:#ffcc44;
+  --red:#ff6b6b;
+  --violet:#c084fc;
+  --text:#f0f4ff;
+  --muted:#8892a4;
+  --dim:#4a5568;
+  --taskbar:52px;
+  --titlebar:38px;
+  --r:12px;
+  --shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);
+}
+
+*,::before,::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Cabinet Grotesk',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  height:100vh;overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ─── BOOT ────────────────────────────────────────────────── */
+#boot{
+  position:fixed;inset:0;background:#000;z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;
+}
+.boot-ring{
+  width:64px;height:64px;border-radius:50%;
+  border:2px solid transparent;border-top-color:var(--blue);border-right-color:var(--green);
+  animation:spin 1s linear infinite;box-shadow:0 0 24px rgba(100,210,255,.4);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boot-logo{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:1.8rem;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.boot-bar{width:200px;height:2px;background:#1a1a1a;border-radius:1px;overflow:hidden}
+.boot-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));animation:bfill 2.6s ease forwards}
+@keyframes bfill{from{width:0}to{width:100%}}
+.boot-msg{font-family:'Geist Mono',monospace;font-size:.7rem;color:#333;letter-spacing:.05em;transition:color .3s}
+
+/* ══════════════════════════════════════════════════════════
+   DESKTOP MODE (≥769px)
+══════════════════════════════════════════════════════════ */
+#desktop{
+  position:relative;width:100vw;height:calc(100vh - var(--taskbar));overflow:hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 85%,rgba(100,210,255,.07) 0%,transparent 100%),
+    radial-gradient(ellipse 50% 60% at 85% 20%,rgba(94,255,163,.06) 0%,transparent 100%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(192,132,252,.04) 0%,transparent 100%),
+    #0b0d12;
+}
+#desktop::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;
+}
+
+/* Desktop Icons */
+.icon-grid{position:absolute;top:24px;left:24px;display:flex;flex-direction:column;gap:6px;z-index:10}
+.dicon{
+  width:76px;display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:10px 8px;border-radius:10px;cursor:pointer;transition:background .18s,transform .18s;
+}
+.dicon:hover{background:rgba(255,255,255,.06);transform:translateY(-2px)}
+.dicon:active{transform:scale(.95)}
+.dicon.sel{background:rgba(100,210,255,.12)}
+.dicon-face{
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:1.7rem;
+  box-shadow:0 6px 20px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);
+  position:relative;overflow:hidden;transition:box-shadow .2s;
+}
+.dicon:hover .dicon-face{box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14)}
+.dicon-face::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 60%)}
+.dicon-label{font-size:.68rem;font-weight:600;text-align:center;color:var(--text);text-shadow:0 1px 6px rgba(0,0,0,.9);line-height:1.3}
+
+/* Wall Clock */
+.wall-clock{position:absolute;bottom:90px;right:48px;text-align:right;pointer-events:none}
+.wall-time{font-family:'Cabinet Grotesk',sans-serif;font-size:5rem;font-weight:800;color:rgba(255,255,255,.055);letter-spacing:-3px;line-height:1}
+.wall-date{font-family:'Geist Mono',monospace;font-size:.7rem;color:rgba(255,255,255,.04);letter-spacing:.1em;margin-top:.2rem}
+
+/* ─── WINDOWS ─────────────────────────────────────────────── */
+.win{
+  position:absolute;display:flex;flex-direction:column;
+  background:rgba(18,22,32,.96);border-radius:var(--r);
+  border:1px solid var(--border2);box-shadow:var(--shadow);
+  overflow:hidden;min-width:340px;min-height:260px;
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  transition:box-shadow .2s,opacity .15s,transform .15s;
+}
+.win.spawning{animation:winSpawn .22s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes winSpawn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.win.closing{animation:winClose .18s ease forwards}
+@keyframes winClose{to{opacity:0;transform:scale(.92)}}
+.win.active{box-shadow:var(--shadow),0 0 0 1px rgba(100,210,255,.25)}
+.win.minimized{display:none}
+.win.maximized{top:0!important;left:0!important;width:100%!important;height:100%!important;border-radius:0!important}
+
+.tbar{
+  height:var(--titlebar);background:rgba(28,32,48,.9);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  padding:0 14px;gap:10px;cursor:grab;flex-shrink:0;
+}
+.tbar:active{cursor:grabbing}
+.tdots{display:flex;gap:7px}
+.tdot{width:12px;height:12px;border-radius:50%;cursor:pointer;transition:filter .15s,transform .1s;position:relative}
+.tdot:hover{filter:brightness(1.35);transform:scale(1.12)}
+.tdot span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.45rem;color:rgba(0,0,0,.6);font-weight:700;opacity:0;transition:opacity .15s}
+.tdots:hover .tdot span{opacity:1}
+.dot-x{background:#ff5f57}.dot-m{background:#febc2e}.dot-z{background:#28c840}
+.twin-icon{font-size:.95rem;margin-left:4px}
+.twin-title{font-size:.78rem;font-weight:600;color:var(--muted);flex:1;text-align:center;margin-right:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rhandle{position:absolute;bottom:0;right:0;width:18px;height:18px;cursor:nwse-resize;opacity:0;transition:opacity .2s}
+.win:hover .rhandle{opacity:.25}
+.rhandle::before,.rhandle::after{content:'';position:absolute;background:var(--muted);border-radius:1px}
+.rhandle::before{width:10px;height:1.5px;bottom:7px;right:4px;transform:rotate(-45deg)}
+.rhandle::after{width:6px;height:1.5px;bottom:4px;right:4px;transform:rotate(-45deg)}
+
+/* ─── TASKBAR (desktop) ───────────────────────────────────── */
+#taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:var(--taskbar);
+  background:rgba(11,13,18,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:6px;z-index:9000;
+}
+.tb-logo{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;cursor:pointer;transition:background .18s;margin-right:6px}
+.tb-logo:hover{background:rgba(255,255,255,.06)}
+.tb-logo-text{font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:.88rem;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tb-sep{width:1px;height:28px;background:var(--border);margin:0 4px}
+#tb-apps{display:flex;gap:4px;align-items:center;flex:1;overflow:hidden}
+.tb-app{
+  display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:7px;cursor:pointer;
+  font-size:.76rem;font-weight:500;color:var(--muted);transition:all .18s;position:relative;white-space:nowrap;flex-shrink:0;
+}
+.tb-app:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.tb-app.open{background:rgba(100,210,255,.08);color:var(--blue)}
+.tb-app.open::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--blue)}
+.tb-app-icon{font-size:.95rem}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.tb-indicator{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.tb-time{font-family:'Geist Mono',monospace;font-size:.72rem;color:var(--muted);letter-spacing:.03em}
+
+/* ── CONTEXT MENU ─────────────────────────────────────────── */
+#ctx{
+  position:fixed;background:rgba(22,26,40,.98);backdrop-filter:blur(30px);
+  border:1px solid var(--border2);border-radius:10px;padding:5px;z-index:99000;min-width:190px;
+  box-shadow:0 12px 45px rgba(0,0,0,.55);display:none;
+}
+.ctx-i{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:7px;cursor:pointer;font-size:.8rem;color:var(--muted);transition:all .15s}
+.ctx-i:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.ctx-sep{height:1px;background:var(--border);margin:4px 0}
+
+/* ══════════════════════════════════════════════════════════
+   MOBILE MODE (≤768px) — App Drawer UI
+══════════════════════════════════════════════════════════ */
+#mobile-shell{display:none}
+
+/* Mobile top bar */
+.mob-topbar{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:env(safe-area-inset-top,0) 0 0;
+}
+.mob-topbar-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;
+  background:rgba(11,13,18,.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.mob-os-name{font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:1rem;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.mob-time-badge{display:flex;align-items:center;gap:8px}
+.mob-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2.5s ease-in-out infinite}
+.mob-time{font-family:'Geist Mono',monospace;font-size:.72rem;color:var(--muted)}
+
+/* Mobile home screen */
+#mob-home{
+  position:fixed;inset:0;
+  padding-top:calc(54px + env(safe-area-inset-top,0));
+  padding-bottom:calc(70px + env(safe-area-inset-bottom,0));
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 80%,rgba(100,210,255,.08) 0%,transparent 100%),
+    radial-gradient(ellipse 60% 60% at 80% 20%,rgba(94,255,163,.07) 0%,transparent 100%),
+    #0b0d12;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Hero card on mobile */
+.mob-hero{
+  margin:16px 16px 12px;
+  background:linear-gradient(135deg,rgba(100,210,255,.08),rgba(94,255,163,.05));
+  border:1px solid rgba(100,210,255,.18);border-radius:18px;
+  padding:22px 20px;display:flex;align-items:center;gap:16px;
+}
+.mob-avatar{
+  width:64px;height:64px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#1d4ed8,#6d28d9);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;
+  box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(100,210,255,.3);
+  position:relative;
+}
+.mob-av-dot{position:absolute;bottom:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--green);border:2px solid var(--bg);box-shadow:0 0 8px var(--green)}
+.mob-hero-text h1{font-size:1.15rem;font-weight:800;letter-spacing:-.3px}
+.mob-hero-text p{font-size:.75rem;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.mob-hero-badge{
+  margin-top:8px;display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:20px;
+  background:rgba(94,255,163,.1);border:1px solid rgba(94,255,163,.25);
+  font-size:.65rem;font-weight:600;color:var(--green);
+}
+
+/* App grid */
+.mob-section-title{
+  font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.2em;color:var(--dim);
+  text-transform:uppercase;padding:4px 20px 8px;
+}
+.mob-app-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;padding:0 16px 16px;
+}
+.mob-app{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:10px 4px;border-radius:14px;cursor:pointer;
+  transition:background .15s,transform .12s;
+  -webkit-tap-highlight-color:transparent;
+}
+.mob-app:active{background:rgba(255,255,255,.07);transform:scale(.93)}
+.mob-app-face{
+  width:58px;height:58px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;
+  box-shadow:0 4px 16px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.07);
+  position:relative;overflow:hidden;
+}
+.mob-app-face::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2) 0%,transparent 55%)}
+.mob-app-label{font-size:.65rem;font-weight:600;text-align:center;color:var(--text);text-shadow:0 1px 4px rgba(0,0,0,.8);line-height:1.3;max-width:62px}
+
+/* Stats strip */
+.mob-stats{
+  margin:4px 16px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.mob-stat{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:12px 10px;text-align:center;
+}
+.mob-stat-val{font-family:'Cabinet Grotesk',sans-serif;font-size:1.3rem;font-weight:800;color:var(--blue)}
+.mob-stat-label{font-size:.62rem;color:var(--muted);margin-top:2px;line-height:1.3}
+
+/* Mobile bottom dock */
+.mob-dock{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:8px 20px calc(8px + env(safe-area-inset-bottom,0));
+  background:rgba(11,13,18,.9);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;align-items:center;
+  z-index:500;
+}
+.mob-dock-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 12px;border-radius:10px;cursor:pointer;
+  transition:background .15s;color:var(--muted);font-size:.62rem;font-weight:600;
+}
+.mob-dock-btn:active{background:rgba(255,255,255,.08)}
+.mob-dock-btn.active{color:var(--blue)}
+.mob-dock-icon{font-size:1.2rem}
+
+/* ── MOBILE PANEL (slides up from bottom) ─────────────────── */
+#mob-panel-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;
+  display:none;opacity:0;transition:opacity .25s;backdrop-filter:blur(4px);
+}
+#mob-panel-backdrop.open{display:block;opacity:1}
+#mob-panel{
+  position:fixed;left:0;right:0;bottom:0;z-index:900;
+  background:var(--surface);border-radius:20px 20px 0 0;
+  border-top:1px solid var(--border2);
+  max-height:90vh;display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.16,1,.3,1);
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+#mob-panel.open{transform:translateY(0)}
+.mob-panel-handle{width:36px;height:4px;border-radius:2px;background:var(--dim);margin:12px auto 0;flex-shrink:0}
+.mob-panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.mob-panel-title{font-weight:800;font-size:1rem}
+.mob-panel-close{
+  width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:.9rem;transition:background .15s;flex-shrink:0;
+}
+.mob-panel-close:active{background:rgba(255,255,255,.14)}
+.mob-panel-body{flex:1;overflow-y:auto;padding:16px 20px;-webkit-overflow-scrolling:touch}
+.mob-panel-body::-webkit-scrollbar{display:none}
+
+/* ── TOAST ────────────────────────────────────────────────── */
+#toast{
+  position:fixed;top:80px;right:16px;
+  background:rgba(28,32,48,.96);border:1px solid var(--border2);border-radius:12px;
+  padding:12px 14px;display:flex;align-items:flex-start;gap:10px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:99000;min-width:240px;max-width:300px;
+  backdrop-filter:blur(30px);transform:translateX(110%);transition:transform .32s cubic-bezier(.16,1,.3,1);
+}
+#toast.show{transform:translateX(0)}
+.toast-ic{font-size:1.3rem;flex-shrink:0;margin-top:1px}
+.toast-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.toast-body{font-size:.7rem;color:var(--muted);line-height:1.5}
+.toast-bar{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:0 0 12px 12px}
+.toast-bar.running{animation:tbar 3.5s linear forwards}
+@keyframes tbar{from{width:100%}to{width:0}}
+
+/* ── SHARED CONTENT STYLES ────────────────────────────────── */
+.wcontent{flex:1;overflow-y:auto;overflow-x:hidden}
+.wcontent::-webkit-scrollbar{width:4px}
+.wcontent::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.wp{padding:1.6rem 1.8rem}
+.ws-label{font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:8px}
+.ws-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.wh1{font-family:'Instrument Serif',serif;font-size:1.9rem;color:var(--text);line-height:1.1;margin-bottom:.4rem}
+.para{font-size:.83rem;line-height:1.85;color:rgba(240,244,255,.65);margin-bottom:.8rem}
+.para strong{color:var(--text)}
+.para .hl-b{color:var(--blue)}
+.para .hl-g{color:var(--green)}
+.para .hl-a{color:var(--amber)}
+
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;border:1px solid;transition:all .18s}
+.tag:hover{transform:translateY(-1px)}
+.tag-blue{background:rgba(100,210,255,.1);border-color:rgba(100,210,255,.3);color:var(--blue)}
+.tag-green{background:rgba(94,255,163,.1);border-color:rgba(94,255,163,.3);color:var(--green)}
+.tag-amber{background:rgba(255,204,68,.1);border-color:rgba(255,204,68,.3);color:var(--amber)}
+.tag-violet{background:rgba(192,132,252,.1);border-color:rgba(192,132,252,.3);color:var(--violet)}
+.tag-red{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.3);color:var(--red)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+
+/* Icon brand colours (shared) */
+.ic-about .dicon-face, .ic-about .mob-app-face{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+.ic-skills .dicon-face, .ic-skills .mob-app-face{background:linear-gradient(135deg,#065f46,#10b981)}
+.ic-exp .dicon-face, .ic-exp .mob-app-face{background:linear-gradient(135deg,#92400e,#f59e0b)}
+.ic-projects .dicon-face, .ic-projects .mob-app-face{background:linear-gradient(135deg,#6d28d9,#8b5cf6)}
+.ic-awards .dicon-face, .ic-awards .mob-app-face{background:linear-gradient(135deg,#9f1239,#f43f5e)}
+.ic-resume .dicon-face, .ic-resume .mob-app-face{background:linear-gradient(135deg,#0e7490,#06b6d4)}
+.ic-terminal .dicon-face, .ic-terminal .mob-app-face{background:linear-gradient(135deg,#0f172a,#334155)}
+.ic-contact .dicon-face, .ic-contact .mob-app-face{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+
+/* About content */
+.about-wrap{display:grid;grid-template-columns:175px 1fr;height:100%}
+.about-panel{background:rgba(255,255,255,.025);border-right:1px solid var(--border);padding:1.6rem 1.2rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#6d28d9);display:flex;align-items:center;justify-content:center;font-size:2.4rem;box-shadow:0 0 0 3px var(--surface2),0 0 0 5px rgba(100,210,255,.3);position:relative}
+.av-dot{position:absolute;bottom:3px;right:3px;width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid var(--surface);box-shadow:0 0 10px var(--green)}
+.av-name{font-weight:800;font-size:.95rem;text-align:center;letter-spacing:-.2px}
+.av-role{font-size:.68rem;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;text-align:center;margin-top:.1rem}
+.about-info-row{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px}
+.air-key{font-family:'Geist Mono',monospace;font-size:.56rem;color:var(--dim);letter-spacing:.1em;margin-bottom:3px}
+.air-val{font-size:.76rem;font-weight:600;color:var(--text)}
+.air-val.green{color:var(--green)}
+.abar-row{margin-bottom:.65rem}
+.abar-meta{display:flex;justify-content:space-between;font-size:.68rem;margin-bottom:4px}
+.abar-name{font-weight:600}
+.abar-pct{font-family:'Geist Mono',monospace;color:var(--dim)}
+.abar-track{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.abar-fill{height:100%;border-radius:3px;animation:abar 1.4s cubic-bezier(.16,1,.3,1) forwards;transform-origin:left;transform:scaleX(0)}
+@keyframes abar{to{transform:scaleX(1)}}
+.sf-blue{background:linear-gradient(90deg,#1d4ed8,#64d2ff)}
+.sf-green{background:linear-gradient(90deg,#065f46,#5effa3)}
+.sf-amber{background:linear-gradient(90deg,#92400e,#ffcc44)}
+.sf-violet{background:linear-gradient(90deg,#4c1d95,#c084fc)}
+
+/* Skills */
+.skills-wrap{padding:1.4rem 1.6rem}
+.skill-cats{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.scat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;transition:border-color .2s,transform .2s}
+.scat:hover{border-color:var(--border2);transform:translateY(-2px)}
+.scat-head{font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--dim);text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:7px}
+.sbar-row{margin-bottom:.7rem}
+.sbar-meta{display:flex;justify-content:space-between;font-size:.7rem;margin-bottom:4px}
+.sbar-n{font-weight:600;color:var(--text)}
+.sbar-p{font-family:'Geist Mono',monospace;font-size:.6rem;color:var(--dim)}
+.sbar-track{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:2px;animation:abar 1.4s cubic-bezier(.16,1,.3,1) forwards;transform-origin:left;transform:scaleX(0)}
+.certs-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.1rem}
+.cert-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s}
+.cert-chip:hover{border-color:var(--border2);transform:translateY(-1px)}
+.cert-ic{font-size:1.1rem}
+.cert-n{font-size:.73rem;font-weight:600;color:var(--text)}
+.cert-v{font-family:'Geist Mono',monospace;font-size:.56rem;color:var(--green);margin-top:1px}
+
+/* Experience timeline */
+.exp-wrap{padding:1.4rem 1.6rem}
+.tl{position:relative;padding-left:2rem}
+.tl::before{content:'';position:absolute;left:6px;top:4px;bottom:0;width:1px;background:linear-gradient(to bottom,var(--blue),transparent)}
+.tl-item{position:relative;margin-bottom:1.8rem}
+.tl-dot{position:absolute;left:-2rem;top:4px;width:13px;height:13px;border-radius:50%;background:var(--blue);border:3px solid var(--bg);box-shadow:0 0 14px rgba(100,210,255,.5)}
+.tl-dot.edu{background:var(--violet);box-shadow:0 0 14px rgba(192,132,252,.5)}
+.tl-badge{display:inline-flex;padding:2px 10px;border-radius:20px;font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.08em;margin-bottom:.5rem;border:1px solid}
+.tl-badge.work{background:rgba(100,210,255,.08);border-color:rgba(100,210,255,.25);color:var(--blue)}
+.tl-badge.edu-b{background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.25);color:var(--violet)}
+.tl-org{font-weight:800;font-size:.95rem;margin-bottom:.1rem}
+.tl-role{font-size:.76rem;color:var(--blue);margin-bottom:.2rem;font-weight:600}
+.tl-date{font-family:'Geist Mono',monospace;font-size:.6rem;color:var(--dim);margin-bottom:.6rem}
+.tl-bullets{padding-left:.8rem}
+.tl-bullets li{font-size:.76rem;color:rgba(240,244,255,.65);margin-bottom:.35rem;line-height:1.65;list-style:none;padding-left:.6rem;position:relative}
+.tl-bullets li::before{content:'▸';position:absolute;left:-.6rem;color:var(--blue);opacity:.7;font-size:.58rem;top:.12rem}
+
+/* Projects */
+.proj-wrap{padding:1.4rem 1.6rem}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.pcard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.pcard:hover{border-color:rgba(100,210,255,.3);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.pc-blue::before{background:linear-gradient(90deg,#1d4ed8,#64d2ff)}
+.pc-green::before{background:linear-gradient(90deg,#065f46,#5effa3)}
+.pc-violet::before{background:linear-gradient(90deg,#4c1d95,#c084fc)}
+.pc-amber::before{background:linear-gradient(90deg,#92400e,#ffcc44)}
+.pc-red::before{background:linear-gradient(90deg,#9f1239,#f43f5e)}
+.pcard-icon{font-size:1.6rem;margin-bottom:.6rem}
+.pcard-name{font-weight:800;font-size:.9rem;margin-bottom:.3rem;color:var(--text)}
+.pcard-desc{font-size:.72rem;color:var(--muted);line-height:1.65;margin-bottom:.8rem}
+.pcard-stack{display:flex;flex-wrap:wrap;gap:4px}
+.pstack{padding:2px 7px;border-radius:4px;font-family:'Geist Mono',monospace;font-size:.58rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--dim)}
+
+/* Awards */
+.awards-wrap{padding:1.4rem 1.6rem}
+.award-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.3rem}
+.acard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;position:relative;overflow:hidden;transition:all .22s;cursor:default}
+.acard:hover{border-color:rgba(255,204,68,.3);transform:translateY(-2px)}
+.acard::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,204,68,.07),transparent 70%)}
+.acard-ic{font-size:2rem;margin-bottom:.6rem;position:relative}
+.acard-title{font-weight:800;font-size:.78rem;color:var(--text);margin-bottom:.25rem;position:relative}
+.acard-sub{font-size:.65rem;color:var(--muted);line-height:1.5;position:relative}
+.award-hl{background:linear-gradient(135deg,rgba(255,204,68,.06),rgba(255,107,107,.04));border:1px solid rgba(255,204,68,.15);border-radius:10px;padding:1.1rem}
+.ah-title{font-weight:700;font-size:.86rem;color:var(--amber);margin-bottom:.4rem}
+.ah-text{font-size:.74rem;color:var(--muted);line-height:1.7}
+
+/* Resume */
+.resume-wrap{padding:1.6rem 1.8rem}
+.res-name{font-family:'Instrument Serif',serif;font-size:2rem;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.5px;margin-bottom:.15rem}
+.res-role{font-size:.76rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.7rem}
+.res-contacts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px solid var(--border)}
+.res-c{display:flex;align-items:center;gap:5px;font-family:'Geist Mono',monospace;font-size:.66rem;color:var(--muted)}
+.res-sec{font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.2em;color:var(--blue);text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:8px}
+.res-sec::after{content:'';flex:1;height:1px;background:rgba(100,210,255,.2)}
+.re-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.12rem}
+.re-org{font-weight:700;font-size:.88rem}
+.re-date{font-family:'Geist Mono',monospace;font-size:.6rem;color:var(--dim)}
+.re-role{font-size:.74rem;color:var(--blue);margin-bottom:.35rem}
+.re-bullets{padding-left:.7rem;margin-bottom:.8rem}
+.re-bullets li{font-size:.73rem;color:var(--muted);margin-bottom:.22rem;line-height:1.6}
+.dl-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;background:linear-gradient(135deg,var(--blue2),var(--blue));border:none;border-radius:8px;color:#000;font-weight:700;font-size:.8rem;cursor:pointer;transition:all .2s;margin:1rem auto 0;width:fit-content;font-family:'Cabinet Grotesk',sans-serif}
+.dl-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(100,210,255,.3)}
+
+/* Terminal */
+.term-wrap{background:#07090f;height:100%;padding:1rem 1.2rem;font-family:'Geist Mono',monospace;font-size:.78rem;line-height:1.85;overflow-y:auto}
+.term-wrap::-webkit-scrollbar{width:3px}
+.term-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+.tp{color:var(--green)}.tc{color:var(--blue)}.to{color:var(--muted)}.ts{color:var(--green)}.te{color:var(--red)}.ta{color:var(--amber)}.tv{color:var(--violet)}
+.term-input-row{display:flex;align-items:center;gap:8px;margin-top:.4rem}
+.term-inp{background:transparent;border:none;outline:none;color:var(--blue);font-family:'Geist Mono',monospace;font-size:.78rem;flex:1;caret-color:var(--green)}
+.tcursor{width:7px;height:14px;background:var(--green);animation:tblink 1.1s step-end infinite;flex-shrink:0}
+@keyframes tblink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Contact */
+.contact-wrap{padding:1.6rem 1.8rem}
+.cinfo-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.3rem}
+.ccard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:.9rem;transition:all .2s;cursor:pointer}
+.ccard:hover{border-color:var(--border2);transform:translateY(-2px)}
+.ccard-ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+.cc-email .ccard-ic{background:rgba(255,107,107,.12)}
+.cc-phone .ccard-ic{background:rgba(94,255,163,.12)}
+.cc-loc .ccard-ic{background:rgba(100,210,255,.12)}
+.cc-stat .ccard-ic{background:rgba(255,204,68,.12)}
+.ccard-key{font-family:'Geist Mono',monospace;font-size:.56rem;letter-spacing:.1em;color:var(--dim);margin-bottom:3px}
+.ccard-val{font-size:.78rem;font-weight:600;color:var(--text)}
+.ccard-val.green{color:var(--green)}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.cf-field label{display:block;font-family:'Geist Mono',monospace;font-size:.56rem;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-bottom:5px}
+.cf-field input,.cf-field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s}
+.cf-field input:focus,.cf-field textarea:focus{border-color:rgba(100,210,255,.4)}
+.cf-field textarea{resize:vertical;min-height:80px}
+.cf-submit{width:100%;padding:11px;margin-top:10px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;border-radius:8px;color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:.84rem;cursor:pointer;transition:all .2s}
+.cf-submit:hover{transform:translateY(-1px)}
+
+/* ─── RESPONSIVE OVERRIDES ────────────────────────────────── */
+@media(max-width:768px){
+  /* Switch to mobile shell */
+  #desktop,#taskbar,#ctx,#wlayer{display:none!important}
+  #mobile-shell{display:block}
+
+  /* About layout on mobile */
+  .about-wrap{grid-template-columns:1fr!important;height:auto}
+  .about-panel{border-right:none!important;border-bottom:1px solid var(--border);flex-direction:row;flex-wrap:wrap;justify-content:center;padding:1.2rem}
+  .avatar{width:70px;height:70px;font-size:2rem}
+  .about-info-row{width:calc(50% - 4px)}
+
+  /* Skills */
+  .skill-cats{grid-template-columns:1fr!important}
+
+  /* Projects */
+  .proj-grid{grid-template-columns:1fr!important}
+
+  /* Awards */
+  .award-grid{grid-template-columns:1fr 1fr!important}
+
+  /* Contact info */
+  .cinfo-grid{grid-template-columns:1fr!important}
+  .cf-row{grid-template-columns:1fr!important}
+
+  /* General */
+  .wp{padding:1.2rem 1rem}
+  .wh1{font-size:1.5rem}
+  .about-panel{padding:1rem}
+
+  /* Toast on mobile */
+  #toast{top:70px;right:12px;left:12px;min-width:unset;max-width:unset}
+}
+
+@media(max-width:480px){
+  .mob-app-grid{grid-template-columns:repeat(3,1fr)}
+  .award-grid{grid-template-columns:1fr 1fr!important}
+  .res-name{font-size:1.6rem}
+  .mob-hero-text h1{font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── BOOT ────────────────────────────────────────────────── -->
+<div id="boot">
+  <div class="boot-ring"></div>
+  <div class="boot-logo">RajeevOS</div>
+  <div class="boot-bar"><div class="boot-fill"></div></div>
+  <div class="boot-msg" id="bm">Initializing system...</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     DESKTOP SHELL
+══════════════════════════════════════════════════════════ -->
+<div id="desktop">
+  <div class="icon-grid">
+    <div class="dicon ic-about" ondblclick="openWin('about')"><div class="dicon-face">👤</div><div class="dicon-label">About Me</div></div>
+    <div class="dicon ic-skills" ondblclick="openWin('skills')"><div class="dicon-face">⚡</div><div class="dicon-label">Skills</div></div>
+    <div class="dicon ic-exp" ondblclick="openWin('exp')"><div class="dicon-face">💼</div><div class="dicon-label">Experience</div></div>
+    <div class="dicon ic-projects" ondblclick="openWin('projects')"><div class="dicon-face">🗂️</div><div class="dicon-label">Projects</div></div>
+    <div class="dicon ic-awards" ondblclick="openWin('awards')"><div class="dicon-face">🏆</div><div class="dicon-label">Awards</div></div>
+    <div class="dicon ic-resume" ondblclick="openWin('resume')"><div class="dicon-face">📄</div><div class="dicon-label">Resume</div></div>
+    <div class="dicon ic-terminal" ondblclick="openWin('terminal')"><div class="dicon-face">⌨️</div><div class="dicon-label">Terminal</div></div>
+    <div class="dicon ic-contact" ondblclick="openWin('contact')"><div class="dicon-face">📬</div><div class="dicon-label">Contact</div></div>
+  </div>
+  <div class="wall-clock"><div class="wall-time" id="wt">00:00</div><div class="wall-date" id="wd">─</div></div>
+</div>
+
+<!-- Desktop Taskbar -->
+<div id="taskbar">
+  <div class="tb-logo" onclick="toast('RajeevOS','Double-click icons to open apps. Right-click desktop for options.','💻')">
+    <div class="tb-logo-text">⚡ RajeevOS</div>
+  </div>
+  <div class="tb-sep"></div>
+  <div id="tb-apps"></div>
+  <div class="tb-right">
+    <div class="tb-indicator" title="Available for Work"></div>
+    <div class="tb-time" id="tt">00:00</div>
+  </div>
+</div>
+
+<!-- Desktop Context Menu -->
+<div id="ctx">
+  <div class="ctx-i" onclick="openWin('about')">👤&nbsp; About Me</div>
+  <div class="ctx-i" onclick="openWin('skills')">⚡&nbsp; Skills</div>
+  <div class="ctx-i" onclick="openWin('projects')">🗂️&nbsp; Projects</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-i" onclick="openWin('terminal')">⌨️&nbsp; Terminal</div>
+  <div class="ctx-i" onclick="cycleWall()">🎨&nbsp; Change Wallpaper</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-i" onclick="toast('System Info','RajeevOS v3.4 — All systems nominal.','💻')">ℹ️&nbsp; System Info</div>
+</div>
+
+<!-- Windows Layer -->
+<div id="wlayer"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MOBILE SHELL
+══════════════════════════════════════════════════════════ -->
+<div id="mobile-shell">
+
+  <!-- Top bar -->
+  <div class="mob-topbar">
+    <div class="mob-topbar-inner">
+      <div class="mob-os-name">⚡ RajeevOS</div>
+      <div class="mob-time-badge">
+        <div class="mob-dot"></div>
+        <div class="mob-time" id="mob-tt">00:00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home Screen -->
+  <div id="mob-home">
+
+    <!-- Hero Card -->
+    <div class="mob-hero">
+      <div class="mob-avatar">🧑‍💻<div class="mob-av-dot"></div></div>
+      <div class="mob-hero-text">
+        <h1>Rajeev Singh</h1>
+        <p>Frontend Developer</p>
+        <div class="mob-hero-badge">🟢 Open to Work</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="mob-stats">
+      <div class="mob-stat"><div class="mob-stat-val">3.4+</div><div class="mob-stat-label">Years Experience</div></div>
+      <div class="mob-stat"><div class="mob-stat-val">90%</div><div class="mob-stat-label">React.js</div></div>
+      <div class="mob-stat"><div class="mob-stat-val">5</div><div class="mob-stat-label">Awards Won</div></div>
+    </div>
+
+    <!-- App Grid -->
+    <div class="mob-section-title">Applications</div>
+    <div class="mob-app-grid">
+      <div class="mob-app ic-about" onclick="openPanel('about')"><div class="mob-app-face">👤</div><div class="mob-app-label">About Me</div></div>
+      <div class="mob-app ic-skills" onclick="openPanel('skills')"><div class="mob-app-face">⚡</div><div class="mob-app-label">Skills</div></div>
+      <div class="mob-app ic-exp" onclick="openPanel('exp')"><div class="mob-app-face">💼</div><div class="mob-app-label">Experience</div></div>
+      <div class="mob-app ic-projects" onclick="openPanel('projects')"><div class="mob-app-face">🗂️</div><div class="mob-app-label">Projects</div></div>
+      <div class="mob-app ic-awards" onclick="openPanel('awards')"><div class="mob-app-face">🏆</div><div class="mob-app-label">Awards</div></div>
+      <div class="mob-app ic-resume" onclick="openPanel('resume')"><div class="mob-app-face">📄</div><div class="mob-app-label">Resume</div></div>
+      <div class="mob-app ic-terminal" onclick="openPanel('terminal')"><div class="mob-app-face">⌨️</div><div class="mob-app-label">Terminal</div></div>
+      <div class="mob-app ic-contact" onclick="openPanel('contact')"><div class="mob-app-face">📬</div><div class="mob-app-label">Contact</div></div>
+    </div>
+
+    <!-- Tap hint -->
+    <div style="text-align:center;padding:8px 0 16px;font-family:'Geist Mono',monospace;font-size:.6rem;color:var(--dim)">Tap any app to open ↑</div>
+
+  </div><!-- /mob-home -->
+
+  <!-- Bottom Dock -->
+  <div class="mob-dock">
+    <div class="mob-dock-btn active" onclick="scrollMobTop()"><div class="mob-dock-icon">🏠</div>Home</div>
+    <div class="mob-dock-btn" onclick="openPanel('contact')"><div class="mob-dock-icon">📬</div>Contact</div>
+    <div class="mob-dock-btn" onclick="openPanel('resume')"><div class="mob-dock-icon">📄</div>Resume</div>
+    <div class="mob-dock-btn" onclick="openPanel('terminal')"><div class="mob-dock-icon">⌨️</div>Terminal</div>
+  </div>
+
+</div><!-- /mobile-shell -->
+
+<!-- Mobile Panel (bottom sheet) -->
+<div id="mob-panel-backdrop" onclick="closePanel()"></div>
+<div id="mob-panel">
+  <div class="mob-panel-handle"></div>
+  <div class="mob-panel-header">
+    <div class="mob-panel-title" id="mob-panel-title">─</div>
+    <div class="mob-panel-close" onclick="closePanel()">✕</div>
+  </div>
+  <div class="mob-panel-body" id="mob-panel-body"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <div class="toast-ic" id="tic">🔔</div>
+  <div>
+    <div class="toast-title" id="tt2">─</div>
+    <div class="toast-body" id="tb3">─</div>
+  </div>
+  <div class="toast-bar" id="tbar2"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   CONTENT TEMPLATES
+══════════════════════════════════════════════════════════ */
+function abar(n,p,c){return`<div class="abar-row"><div class="abar-meta"><span class="abar-name">${n}</span><span class="abar-pct">${p}%</span></div><div class="abar-track"><div class="abar-fill ${c}" style="width:${p}%"></div></div></div>`}
+function sbar(n,p,c){return`<div class="sbar-row"><div class="sbar-meta"><span class="sbar-n">${n}</span><span class="sbar-p">${p}%</span></div><div class="sbar-track"><div class="sbar-fill ${c}" style="width:${p}%"></div></div></div>`}
+
+const CONTENT={
+  about:{
+    title:'👤 About Me',icon:'👤',w:720,h:500,
+    html:()=>`<div class="about-wrap">
+      <div class="about-panel">
+        <div class="avatar">🧑‍💻<div class="av-dot"></div></div>
+        <div><div class="av-name">Rajeev Singh</div><div class="av-role">Frontend Developer</div></div>
+        <div class="about-info-row"><div class="air-key">COMPANY</div><div class="air-val">DXC Technology</div></div>
+        <div class="about-info-row"><div class="air-key">LOCATION</div><div class="air-val">Hyderabad, India</div></div>
+        <div class="about-info-row"><div class="air-key">EXPERIENCE</div><div class="air-val">3.4+ Years</div></div>
+        <div class="about-info-row"><div class="air-key">STATUS</div><div class="air-val green">🟢 Open to Work</div></div>
+        <div class="about-info-row"><div class="air-key">EMAIL</div><div class="air-val" style="font-size:.66rem">rajeev60808331@gmail.com</div></div>
+        <div class="about-info-row"><div class="air-key">PHONE</div><div class="air-val">+91 7389657681</div></div>
+      </div>
+      <div class="wp" style="overflow-y:auto">
+        <div class="ws-label">bio.md</div>
+        <div class="wh1">Rajeev Singh</div>
+        <div class="tags">
+          <span class="tag tag-blue">React.js</span><span class="tag tag-green">JavaScript</span>
+          <span class="tag tag-amber">AWS ☁</span><span class="tag tag-violet">Azure 🔷</span>
+          <span class="tag tag-red">Open to Work</span>
+        </div>
+        <p class="para">Hey! I'm <strong>Rajeev Singh</strong>, a passionate <span class="hl-b">Frontend Developer</span> based in <strong>Hyderabad, India</strong> with <span class="hl-g">3.4+ years</span> of experience crafting high-quality web applications at <span class="hl-a">DXC Technology</span>.</p>
+        <p class="para">I specialise in <span class="hl-b">React.js</span> and modern JavaScript ecosystems — building interfaces that are not just functional, but genuinely delightful. My journey started with a <strong>B.Tech in Computer Engineering (8.2 GPA)</strong> and evolved into a cloud-certified, award-winning career.</p>
+        <p class="para">I hold certifications in <strong>AWS Cloud Practitioner</strong> and <strong>Azure AZ-900</strong> and have been recognised as <strong>Employee of the Month twice</strong> — reflecting my belief that great software is built by great teams.</p>
+        <div class="ws-label" style="margin-top:1.2rem">core-skills.json</div>
+        ${abar('React.js',90,'sf-blue')}${abar('JavaScript',85,'sf-blue')}${abar('HTML / CSS',90,'sf-green')}${abar('Node.js',70,'sf-green')}${abar('AWS',78,'sf-amber')}
+      </div>
+    </div>`
+  },
+  skills:{
+    title:'⚡ Skills.json',icon:'⚡',w:680,h:560,
+    html:()=>`<div class="skills-wrap">
+      <div class="ws-label">tech-stack.json</div>
+      <div class="skill-cats">
+        <div class="scat"><div class="scat-head">🌐 Frontend</div>${sbar('React.js',90,'sf-blue')}${sbar('JavaScript',85,'sf-blue')}${sbar('HTML',92,'sf-blue')}${sbar('CSS/Sass',88,'sf-blue')}${sbar('Node.js',70,'sf-blue')}</div>
+        <div class="scat"><div class="scat-head">💻 Languages</div>${sbar('C / C++',85,'sf-green')}${sbar('Python',68,'sf-green')}${sbar('C# / .NET',65,'sf-green')}${sbar('SQL',75,'sf-green')}</div>
+        <div class="scat"><div class="scat-head">☁️ Cloud & DevOps</div>${sbar('AWS',78,'sf-amber')}${sbar('Azure',72,'sf-amber')}${sbar('Jenkins',65,'sf-amber')}${sbar('Artifactory',60,'sf-amber')}</div>
+        <div class="scat"><div class="scat-head">🔧 Tools & APIs</div>${sbar('REST / SOAP',80,'sf-violet')}${sbar('Postman',82,'sf-violet')}${sbar('JIRA',75,'sf-violet')}${sbar('SQL Server',70,'sf-violet')}</div>
+      </div>
+      <div class="ws-label" style="margin-top:1.2rem">certifications.json</div>
+      <div class="certs-row">
+        <div class="cert-chip"><div class="cert-ic">☁️</div><div><div class="cert-n">AWS Cloud Practitioner</div><div class="cert-v">✓ Valid until Jul 2026</div></div></div>
+        <div class="cert-chip"><div class="cert-ic">🔷</div><div><div class="cert-n">AZ-900 Microsoft Azure</div><div class="cert-v">✓ Verified</div></div></div>
+        <div class="cert-chip"><div class="cert-ic">📋</div><div><div class="cert-n">INS 24 / AIT 24</div><div class="cert-v">✓ Verified</div></div></div>
+      </div>
+    </div>`
+  },
+  exp:{
+    title:'💼 Experience & Education',icon:'💼',w:620,h:540,
+    html:()=>`<div class="exp-wrap">
+      <div class="ws-label">career-log.md</div>
+      <div class="tl">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-badge work">Active · S-Rank</div>
+          <div class="tl-org">DXC Technology</div>
+          <div class="tl-role">Analyst — Frontend Developer</div>
+          <div class="tl-date">📅 August 2021 — Present · Hyderabad</div>
+          <ul class="tl-bullets">
+            <li>Built and maintained enterprise-grade React.js applications serving thousands of daily users.</li>
+            <li>Collaborated with cross-functional teams to deliver complex frontend modules on tight timelines.</li>
+            <li>Managed release pipelines ensuring zero-defect production deployments.</li>
+            <li>Employee of the Month — Jun 2024 & Aug 2024 · FY24 Collaborators Award.</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot edu"></div>
+          <div class="tl-badge edu-b">Education</div>
+          <div class="tl-org">RGPV, Bhopal</div>
+          <div class="tl-role">B.Tech — Computer Engineering</div>
+          <div class="tl-date">📅 2017 – 2021 · GPA: 8.2 / 10</div>
+          <ul class="tl-bullets"><li>Strong foundation in data structures, algorithms, DBMS, and software engineering.</li></ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot edu"></div>
+          <div class="tl-badge edu-b">Education</div>
+          <div class="tl-org">CBSE — 12th Grade</div>
+          <div class="tl-role">Higher Secondary · 72.4%</div>
+          <div class="tl-date">📅 2017</div>
+        </div>
+        <div class="tl-item" style="margin-bottom:0">
+          <div class="tl-dot edu"></div>
+          <div class="tl-badge edu-b">Education</div>
+          <div class="tl-org">CBSE — 10th Grade</div>
+          <div class="tl-role">Secondary · 64.6%</div>
+          <div class="tl-date">📅 2015</div>
+        </div>
+      </div>
+    </div>`
+  },
+  projects:{
+    title:'🗂️ Projects/',icon:'🗂️',w:700,h:520,
+    html:()=>`<div class="proj-wrap">
+      <div class="ws-label">portfolio/projects/</div>
+      <div class="proj-grid">
+        <div class="pcard pc-blue" onclick="toast('E-Commerce Dashboard','React.js · Node.js · REST API','🛒')">
+          <div class="pcard-icon">🛒</div><div class="pcard-name">E-Commerce Dashboard</div>
+          <div class="pcard-desc">Full-featured admin dashboard with real-time analytics, order management, and inventory tracking.</div>
+          <div class="pcard-stack"><span class="pstack">React.js</span><span class="pstack">Node.js</span><span class="pstack">REST API</span><span class="pstack">CSS3</span></div>
+        </div>
+        <div class="pcard pc-green" onclick="toast('Cloud Monitor','AWS + React — real-time monitoring with alerts','☁️')">
+          <div class="pcard-icon">☁️</div><div class="pcard-name">Cloud Monitor App</div>
+          <div class="pcard-desc">AWS-integrated monitoring showing real-time cloud utilisation, alert systems, and cost optimisation.</div>
+          <div class="pcard-stack"><span class="pstack">AWS</span><span class="pstack">React.js</span><span class="pstack">JavaScript</span></div>
+        </div>
+        <div class="pcard pc-violet" onclick="toast('Analytics Portal','ASP.NET + React — enterprise data visualisation','📊')">
+          <div class="pcard-icon">📊</div><div class="pcard-name">Analytics Portal</div>
+          <div class="pcard-desc">Enterprise portal with complex data visualisations, multi-role auth, and automated report generation.</div>
+          <div class="pcard-stack"><span class="pstack">ASP.Net</span><span class="pstack">React.js</span><span class="pstack">SQL Server</span><span class="pstack">C#</span></div>
+        </div>
+        <div class="pcard pc-amber" onclick="toast('UI Library','30+ WCAG-compliant components · Storybook · Jest','🎨')">
+          <div class="pcard-icon">🎨</div><div class="pcard-name">UI Component Library</div>
+          <div class="pcard-desc">Bespoke React component library — 30+ WCAG-compliant components with full Storybook docs.</div>
+          <div class="pcard-stack"><span class="pstack">React.js</span><span class="pstack">Storybook</span><span class="pstack">Jest</span></div>
+        </div>
+        <div class="pcard pc-red">
+          <div class="pcard-icon">📋</div><div class="pcard-name">Insurance Portal</div>
+          <div class="pcard-desc">Full-stack insurance management with complex form workflows and third-party integrations.</div>
+          <div class="pcard-stack"><span class="pstack">React.js</span><span class="pstack">Node.js</span><span class="pstack">SQL</span></div>
+        </div>
+        <div class="pcard pc-blue" onclick="toast('This Portfolio!','Built with pure HTML, CSS & JS — no frameworks!','💻')">
+          <div class="pcard-icon">💻</div><div class="pcard-name">RajeevOS Portfolio</div>
+          <div class="pcard-desc">This portfolio — a fully interactive OS desktop experience in pure HTML/CSS/JS.</div>
+          <div class="pcard-stack"><span class="pstack">HTML5</span><span class="pstack">CSS3</span><span class="pstack">JavaScript</span></div>
+        </div>
+      </div>
+    </div>`
+  },
+  awards:{
+    title:'🏆 Awards & Honours',icon:'🏆',w:620,h:480,
+    html:()=>`<div class="awards-wrap">
+      <div class="ws-label">recognition.json</div>
+      <div class="award-grid">
+        <div class="acard"><div class="acard-ic">🏆</div><div class="acard-title">Employee of Month</div><div class="acard-sub">June 2024<br>DXC Technology</div></div>
+        <div class="acard"><div class="acard-ic">🏆</div><div class="acard-title">Employee of Month</div><div class="acard-sub">August 2024<br>DXC Technology</div></div>
+        <div class="acard"><div class="acard-ic">🤝</div><div class="acard-title">Collaborators Award</div><div class="acard-sub">FY24 H1<br>DXC Technology</div></div>
+        <div class="acard"><div class="acard-ic">⚡</div><div class="acard-title">Quarterly Champs</div><div class="acard-sub">DXC India<br>Performance</div></div>
+        <div class="acard"><div class="acard-ic">📸</div><div class="acard-title">DXC Utsav Winner</div><div class="acard-sub">Photography &amp;<br>Poster Making</div></div>
+        <div class="acard"><div class="acard-ic">🎓</div><div class="acard-title">Academic Excellence</div><div class="acard-sub">B.Tech GPA 8.2/10<br>RGPV Bhopal</div></div>
+      </div>
+      <div class="award-hl">
+        <div class="ah-title">⭐ Career Highlight</div>
+        <div class="ah-text">Rajeev is one of a select few at DXC Technology to be recognised as <strong>Employee of the Month twice within a single calendar year</strong> — reflecting both his technical excellence and consistent impact on every team he joins.</div>
+      </div>
+    </div>`
+  },
+  resume:{
+    title:'📄 Resume.pdf',icon:'📄',w:600,h:560,
+    html:()=>`<div class="resume-wrap">
+      <div class="res-name">Rajeev Singh</div>
+      <div class="res-role">Frontend Developer · React.js · 3.4 Years</div>
+      <div class="res-contacts">
+        <div class="res-c">✉️ rajeev60808331@gmail.com</div>
+        <div class="res-c">📱 +91 7389657681</div>
+        <div class="res-c">📍 Hyderabad, India</div>
+        <div class="res-c" style="color:var(--green)">🟢 Open to Work</div>
+      </div>
+      <div class="res-sec">Experience</div>
+      <div class="re-hd"><div class="re-org">DXC Technology</div><div class="re-date">Aug 2021 – Present</div></div>
+      <div class="re-role">Analyst — Frontend Developer · Hyderabad</div>
+      <ul class="re-bullets">
+        <li>Built and maintained enterprise React.js applications for global clients</li>
+        <li>Collaborated with cross-functional teams on complex frontend modules</li>
+        <li>Managed release pipelines ensuring zero-defect production deployments</li>
+        <li>Employee of Month (Jun & Aug 2024) · FY24 Collaborators Award</li>
+      </ul>
+      <div class="res-sec">Education</div>
+      <div class="re-hd"><div class="re-org">RGPV, Bhopal</div><div class="re-date">2017 – 2021</div></div>
+      <div class="re-role">B.Tech — Computer Engineering · GPA: 8.2 / 10</div>
+      <div class="res-sec" style="margin-top:.8rem">Certifications</div>
+      <ul class="re-bullets">
+        <li>☁️ AWS Certified Cloud Practitioner — Valid until July 2026</li>
+        <li>🔷 AZ-900: Microsoft Azure Fundamentals</li>
+        <li>📋 INS 24 / AIT 24: General Insurance</li>
+      </ul>
+      <div class="res-sec" style="margin-top:.8rem">Skills</div>
+      <div class="tags" style="margin-top:.3rem">
+        <span class="tag tag-blue">React.js</span><span class="tag tag-blue">JavaScript</span>
+        <span class="tag tag-green">HTML/CSS</span><span class="tag tag-green">Node.js</span>
+        <span class="tag tag-amber">AWS</span><span class="tag tag-amber">Azure</span>
+        <span class="tag tag-violet">C/C++</span><span class="tag tag-red">REST/SOAP</span>
+      </div>
+      <button class="dl-btn" onclick="toast('Resume','In a real deploy, this downloads your PDF resume!','📄')">⬇ Download Full Resume PDF</button>
+    </div>`
+  },
+  terminal:{
+    title:'⌨️ Terminal',icon:'⌨️',w:600,h:420,
+    html:()=>`<div class="term-wrap" id="term-out">
+      <div><span class="tp">rajeev@portfolio</span><span style="color:var(--dim)">:~$</span> <span class="tc">whoami</span></div>
+      <div class="to">Rajeev Singh — Frontend Developer @ DXC Technology, Hyderabad</div><br>
+      <div><span class="tp">rajeev@portfolio</span><span style="color:var(--dim)">:~$</span> <span class="tc">cat skills.json</span></div>
+      <div class="ts">{ "react": 90, "js": 85, "html_css": 90, "aws": 78, "azure": 72 }</div><br>
+      <div><span class="tp">rajeev@portfolio</span><span style="color:var(--dim)">:~$</span> <span class="tc">echo $STATUS</span></div>
+      <div class="ts">OPEN_TO_WORK=true | NOTICE_PERIOD=negotiable | LOCATION=Hyderabad</div><br>
+      <div class="term-input-row">
+        <span class="tp">rajeev@portfolio</span><span style="color:var(--dim)">:~$</span>&nbsp;
+        <input class="term-inp" id="tinp" placeholder="Type 'help' for commands" onkeydown="termKey(event)">
+        <div class="tcursor"></div>
+      </div>
+    </div>`
+  },
+  contact:{
+    title:'📬 Contact.exe',icon:'📬',w:580,h:540,
+    html:()=>`<div class="contact-wrap">
+      <div class="ws-label">contact-info.json</div>
+      <div class="cinfo-grid">
+        <div class="ccard cc-email" onclick="toast('Email','rajeev60808331@gmail.com','✉️')"><div class="ccard-ic">✉️</div><div><div class="ccard-key">EMAIL</div><div class="ccard-val" style="font-size:.7rem">rajeev60808331@gmail.com</div></div></div>
+        <div class="ccard cc-phone" onclick="toast('Phone','+91 7389657681','📱')"><div class="ccard-ic">📱</div><div><div class="ccard-key">PHONE</div><div class="ccard-val">+91 7389657681</div></div></div>
+        <div class="ccard cc-loc"><div class="ccard-ic">📍</div><div><div class="ccard-key">LOCATION</div><div class="ccard-val">Hyderabad, India</div></div></div>
+        <div class="ccard cc-stat"><div class="ccard-ic">💼</div><div><div class="ccard-key">STATUS</div><div class="ccard-val green">🟢 Open to Work</div></div></div>
+      </div>
+      <div class="ws-label">compose-message.sh</div>
+      <div class="cf-row">
+        <div class="cf-field"><label>Your Name</label><input type="text" placeholder="Jane Smith"></div>
+        <div class="cf-field"><label>Your Email</label><input type="email" placeholder="jane@company.com"></div>
+      </div>
+      <div class="cf-field" style="margin-bottom:10px"><label>Subject</label><input type="text" placeholder="Frontend Developer Opportunity"></div>
+      <div class="cf-field"><label>Message</label><textarea placeholder="Hi Rajeev, we'd love to discuss..."></textarea></div>
+      <button class="cf-submit" onclick="toast('Message Sent! 🎉','Rajeev will get back to you shortly.','📬')">⚡ Send Message</button>
+    </div>`
+  }
+};
+
+/* ══════════════════════════════════════════════════════════
+   DETECT MOBILE
+══════════════════════════════════════════════════════════ */
+const isMobile=()=>window.innerWidth<=768;
+
+/* ══════════════════════════════════════════════════════════
+   DESKTOP WINDOW MANAGER
+══════════════════════════════════════════════════════════ */
+let z=10,state={};
+const layer=()=>document.getElementById('wlayer');
+
+function openWin(id){
+  if(isMobile()){openPanel(id);return}
+  if(state[id]){
+    const el=document.getElementById('w-'+id);
+    el.classList.remove('minimized');el.style.zIndex=++z;
+    state[id].minimized=false;focusWin(id);return;
+  }
+  const cfg=CONTENT[id];
+  const idx=Object.keys(state).length%5;
+  const off=idx*24;
+  const mx=Math.max(30,Math.floor((window.innerWidth-cfg.w)/2)+off);
+  const my=Math.max(10,Math.floor((window.innerHeight-cfg.h-52)/2)+off);
+  const el=document.createElement('div');
+  el.className='win spawning';el.id='w-'+id;
+  el.style.cssText=`left:${mx}px;top:${my}px;width:${cfg.w}px;height:${cfg.h}px;z-index:${++z}`;
+  el.innerHTML=`
+    <div class="tbar" id="tb-${id}">
+      <div class="tdots">
+        <div class="tdot dot-x" onclick="closeWin('${id}')"><span>✕</span></div>
+        <div class="tdot dot-m" onclick="minWin('${id}')"><span>−</span></div>
+        <div class="tdot dot-z" onclick="maxWin('${id}')"><span>+</span></div>
+      </div>
+      <span class="twin-icon">${cfg.icon}</span>
+      <div class="twin-title">${cfg.title}</div>
+    </div>
+    <div class="wcontent">${cfg.html()}</div>
+    <div class="rhandle" id="rh-${id}"></div>`;
+  layer().appendChild(el);
+  state[id]={minimized:false,maximized:false};
+  makeDrag(el,document.getElementById('tb-'+id),id);
+  makeResize(el,document.getElementById('rh-'+id));
+  el.addEventListener('mousedown',()=>{el.style.zIndex=++z;focusWin(id)});
+  focusWin(id);updateTB();
+}
+function closeWin(id){
+  const el=document.getElementById('w-'+id);if(!el)return;
+  el.classList.remove('spawning');el.classList.add('closing');
+  setTimeout(()=>{el.remove();delete state[id];updateTB()},200);
+}
+function minWin(id){document.getElementById('w-'+id).classList.add('minimized');state[id].minimized=true;updateTB()}
+function maxWin(id){
+  const el=document.getElementById('w-'+id);const s=state[id];
+  if(s.maximized){el.classList.remove('maximized');el.style.cssText=s.prev+';z-index:'+el.style.zIndex;s.maximized=false}
+  else{s.prev=`left:${el.style.left};top:${el.style.top};width:${el.style.width};height:${el.style.height}`;el.classList.add('maximized');s.maximized=true}
+}
+function focusWin(id){
+  document.querySelectorAll('.win').forEach(w=>w.classList.remove('active'));
+  const el=document.getElementById('w-'+id);if(el)el.classList.add('active');
+  document.querySelectorAll('.tb-app').forEach(t=>t.classList.remove('open'));
+  const tb=document.getElementById('tba-'+id);if(tb)tb.classList.add('open');
+}
+function updateTB(){
+  const c=document.getElementById('tb-apps');c.innerHTML='';
+  Object.keys(state).forEach(id=>{
+    const cfg=CONTENT[id];const d=document.createElement('div');
+    d.className='tb-app'+(state[id].minimized?'':' open');d.id='tba-'+id;
+    d.innerHTML=`<span class="tb-app-icon">${cfg.icon}</span>${id.charAt(0).toUpperCase()+id.slice(1)}`;
+    d.onclick=()=>{
+      const el=document.getElementById('w-'+id);
+      if(state[id].minimized){el.classList.remove('minimized');state[id].minimized=false;el.style.zIndex=++z;focusWin(id)}
+      else minWin(id);
+    };
+    c.appendChild(d);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   DRAG & RESIZE
+══════════════════════════════════════════════════════════ */
+function makeDrag(win,handle,id){
+  let sx,sy,sl,st;
+  handle.addEventListener('mousedown',e=>{
+    if(state[id]?.maximized)return;
+    sx=e.clientX;sy=e.clientY;sl=win.offsetLeft;st=win.offsetTop;
+    const mm=mv=>{win.style.left=Math.max(0,sl+mv.clientX-sx)+'px';win.style.top=Math.max(0,Math.min(window.innerHeight-52-36,st+mv.clientY-sy))+'px'};
+    const mu=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu)};
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);e.preventDefault();
+  });
+}
+function makeResize(win,handle){
+  let sx,sy,sw,sh;
+  handle.addEventListener('mousedown',e=>{
+    sx=e.clientX;sy=e.clientY;sw=win.offsetWidth;sh=win.offsetHeight;
+    const mm=mv=>{win.style.width=Math.max(340,sw+mv.clientX-sx)+'px';win.style.height=Math.max(260,sh+mv.clientY-sy)+'px'};
+    const mu=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu)};
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);e.preventDefault();
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   MOBILE PANEL
+══════════════════════════════════════════════════════════ */
+let panelOpen=false;
+let panelStartY=0,panelEl,panelCurY=0;
+
+function openPanel(id){
+  const cfg=CONTENT[id];
+  document.getElementById('mob-panel-title').textContent=cfg.title;
+  document.getElementById('mob-panel-body').innerHTML=cfg.html();
+  document.getElementById('mob-panel-backdrop').classList.add('open');
+  setTimeout(()=>document.getElementById('mob-panel').classList.add('open'),10);
+  panelOpen=true;document.body.style.overflow='hidden';
+  // Re-focus terminal input if terminal
+  if(id==='terminal'){setTimeout(()=>{const t=document.getElementById('tinp');if(t)t.focus()},400)}
+}
+function closePanel(){
+  document.getElementById('mob-panel').classList.remove('open');
+  setTimeout(()=>document.getElementById('mob-panel-backdrop').classList.remove('open'),320);
+  panelOpen=false;document.body.style.overflow='';
+}
+
+// Swipe-down to close panel
+const panel=document.getElementById('mob-panel');
+panel.addEventListener('touchstart',e=>{panelStartY=e.touches[0].clientY;panelEl=panel},{passive:true});
+panel.addEventListener('touchmove',e=>{
+  const dy=e.touches[0].clientY-panelStartY;
+  if(dy>0&&panelEl.scrollTop<=0){panelEl.style.transform=`translateY(${dy}px)`;panelEl.style.transition='none'}
+},{passive:true});
+panel.addEventListener('touchend',e=>{
+  const dy=e.changedTouches[0].clientY-panelStartY;
+  panelEl.style.transition='';panelEl.style.transform='';
+  if(dy>80)closePanel();
+},{passive:true});
+
+function scrollMobTop(){document.getElementById('mob-home').scrollTo({top:0,behavior:'smooth'})}
+
+/* ══════════════════════════════════════════════════════════
+   TERMINAL
+══════════════════════════════════════════════════════════ */
+const CMDS={
+  help:()=>`<div class="ta">Commands: whoami · skills · certs · experience · awards · contact · projects · ls · clear</div>`,
+  whoami:()=>`<div class="to">Rajeev Singh — Frontend Developer @ DXC Technology, Hyderabad, India</div>`,
+  skills:()=>`<div class="ts">react:90% · js:85% · html_css:90% · node:70% · aws:78% · azure:72%</div>`,
+  certs:()=>`<div class="tv">☁ AWS Cloud Practitioner (Jul 2026) · 🔷 AZ-900 Azure · 📋 INS 24</div>`,
+  experience:()=>`<div class="ta">DXC Technology · Analyst · Frontend Dev · Aug 2021–Present · 3.4+ yrs</div>`,
+  awards:()=>`<div class="tv">🏆 EotM Jun 2024 · 🏆 EotM Aug 2024 · 🤝 FY24 Collaborators · ⚡ Quarterly Champs</div>`,
+  contact:()=>`<div class="ts">✉ rajeev60808331@gmail.com · 📱 +91 7389657681 · 📍 Hyderabad</div>`,
+  projects:()=>`<div class="to">E-Commerce Dashboard · Cloud Monitor · Analytics Portal · UI Library · RajeevOS</div>`,
+  ls:()=>`<div class="ta">about.me  skills.json  experience.log  projects/  awards/  resume.pdf  contact.exe</div>`,
+  clear:'CLEAR'
+};
+function termKey(e){
+  if(e.key!=='Enter')return;
+  const inp=document.getElementById('tinp');const raw=inp.value.trim();const cmd=raw.toLowerCase();
+  if(!cmd)return;
+  const out=document.getElementById('term-out');const ir=out.querySelector('.term-input-row');
+  const p=`<span class="tp">rajeev@portfolio</span><span style="color:var(--dim)">:~$</span>`;
+  const echo=document.createElement('div');echo.innerHTML=`${p} <span class="tc">${raw}</span>`;out.insertBefore(echo,ir);
+  if(cmd==='clear'){[...out.children].forEach(c=>{if(c!==ir)c.remove()})}
+  else if(CMDS[cmd]){const r=document.createElement('div');r.innerHTML=CMDS[cmd]();out.insertBefore(r,ir)}
+  else{const r=document.createElement('div');r.innerHTML=`<div class="te">bash: ${raw}: not found — type 'help'</div>`;out.insertBefore(r,ir)}
+  const br=document.createElement('br');out.insertBefore(br,ir);
+  inp.value='';out.scrollTop=out.scrollHeight;
+}
+
+/* ══════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════ */
+let tTimer;
+function toast(title,body,icon='🔔'){
+  const el=document.getElementById('toast');
+  document.getElementById('tic').textContent=icon;
+  document.getElementById('tt2').textContent=title;
+  document.getElementById('tb3').textContent=body;
+  const bar=document.getElementById('tbar2');
+  bar.classList.remove('running');void bar.offsetWidth;bar.classList.add('running');
+  el.classList.add('show');clearTimeout(tTimer);
+  tTimer=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+/* ══════════════════════════════════════════════════════════
+   CONTEXT MENU (desktop only)
+══════════════════════════════════════════════════════════ */
+const ctx=document.getElementById('ctx');
+document.getElementById('desktop')?.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  ctx.style.left=Math.min(e.clientX,window.innerWidth-200)+'px';
+  ctx.style.top=Math.min(e.clientY,window.innerHeight-160)+'px';
+  ctx.style.display='block';
+});
+document.addEventListener('click',()=>ctx.style.display='none');
+
+/* ══════════════════════════════════════════════════════════
+   WALLPAPER
+══════════════════════════════════════════════════════════ */
+const WALLS=[
+  'radial-gradient(ellipse 60% 50% at 15% 85%,rgba(100,210,255,.07) 0%,transparent 100%),radial-gradient(ellipse 50% 60% at 85% 20%,rgba(94,255,163,.06) 0%,transparent 100%),#0b0d12',
+  'radial-gradient(ellipse 70% 60% at 80% 80%,rgba(255,107,107,.07) 0%,transparent 100%),radial-gradient(ellipse 50% 50% at 20% 20%,rgba(255,204,68,.05) 0%,transparent 100%),#0d0b0b',
+  'radial-gradient(ellipse 60% 60% at 50% 50%,rgba(192,132,252,.08) 0%,transparent 100%),#0b0a12',
+  'radial-gradient(ellipse 80% 60% at 30% 50%,rgba(94,255,163,.06) 0%,transparent 100%),#08120a',
+];
+let wi=0;
+function cycleWall(){wi=(wi+1)%WALLS.length;document.getElementById('desktop').style.background=WALLS[wi];toast('Wallpaper','Wallpaper changed!','🎨')}
+
+/* ══════════════════════════════════════════════════════════
+   CLOCK
+══════════════════════════════════════════════════════════ */
+function tick(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0');
+  const t=`${h}:${m}`;
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const d=`${days[n.getDay()]} ${months[n.getMonth()]} ${n.getDate()}`;
+  const wt=document.getElementById('wt'),wd=document.getElementById('wd');
+  const tt=document.getElementById('tt'),mt=document.getElementById('mob-tt');
+  if(wt)wt.textContent=t;if(wd)wd.textContent=d;
+  if(tt)tt.textContent=t;if(mt)mt.textContent=t;
+}
+tick();setInterval(tick,1000);
+
+/* ══════════════════════════════════════════════════════════
+   DESKTOP ICON SELECT
+══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.dicon').forEach(ic=>{
+  ic.addEventListener('click',()=>{document.querySelectorAll('.dicon').forEach(i=>i.classList.remove('sel'));ic.classList.add('sel')});
+});
+
+/* ══════════════════════════════════════════════════════════
+   BOOT SEQUENCE
+══════════════════════════════════════════════════════════ */
+const BOOT_MSGS=['Initializing kernel...','Loading React.js runtime...','Mounting AWS credentials...','Starting compositor...','Applying theme...','Bootstrapping apps...','System ready. Welcome!'];
+let bi=0;const bm=document.getElementById('bm');
+const bint=setInterval(()=>{if(bi<BOOT_MSGS.length){bm.textContent=BOOT_MSGS[bi++];bm.style.color='#555'}},360);
+
+setTimeout(()=>{
+  clearInterval(bint);
+  const boot=document.getElementById('boot');
+  boot.style.transition='opacity .6s ease';boot.style.opacity='0';
+  setTimeout(()=>{
+    boot.remove();
+    if(!isMobile()){
+      setTimeout(()=>{
+        openWin('about');
+        setTimeout(()=>toast('Welcome to RajeevOS!','Double-click icons to open apps. Right-click desktop for options.','👋'),400);
+      },200);
+    }else{
+      setTimeout(()=>toast('Welcome to RajeevOS!','Tap any app icon to get started 👆','👋'),400);
+    }
+  },650);
+},2800);
+</script>
+</body>
+</html>

@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Daily Dev — Rajeev Singh Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=UnifrakturMaguntia&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT & PAPER TEXTURE
+   ============================================================ */
+:root {
+  --paper: #f2ead8;
+  --paper-dark: #e8dcc4;
+  --paper-aged: #d4c49a;
+  --ink: #1a1208;
+  --ink-light: #3d2f1a;
+  --ink-faded: #6b5a3e;
+  --ink-very-faded: #9c8b6e;
+  --red: #8b1a1a;
+  --red-dark: #5c0f0f;
+  --col-gap: 20px;
+  --border: 2px solid var(--ink);
+  --border-thin: 1px solid var(--ink);
+  --border-thick: 4px solid var(--ink);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #2a1f0e;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  color: var(--ink);
+  cursor: default;
+}
+
+/* Paper noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+
+/* ============================================================
+   OUTER WRAPPER — brown wood desk
+   ============================================================ */
+.desk {
+  min-height: 100vh;
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+    ),
+    linear-gradient(160deg, #3d2b14 0%, #2a1f0e 40%, #1e1509 100%);
+  padding: 3rem 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* ============================================================
+   NEWSPAPER BODY
+   ============================================================ */
+.newspaper {
+  width: 100%;
+  max-width: 1100px;
+  background: var(--paper);
+  box-shadow: 
+    0 0 0 1px #8a7455,
+    0 4px 8px rgba(0,0,0,0.4),
+    8px 8px 0 rgba(0,0,0,0.15),
+    16px 16px 0 rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Aged paper gradient */
+.newspaper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 0% 0%, rgba(180,150,80,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 0%, rgba(140,110,60,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(160,130,70,0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ============================================================
+   PAGE SECTIONS
+   ============================================================ */
+.page { padding: 0 2.5rem; }
+
+/* ============================================================
+   MASTHEAD
+   ============================================================ */
+.masthead {
+  border-bottom: var(--border-thick);
+  padding: 1.2rem 2.5rem 0;
+  position: relative;
+}
+
+.masthead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: var(--border-thin);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.7rem;
+  color: var(--ink-faded);
+  letter-spacing: 1px;
+}
+
+.masthead-motto {
+  font-style: italic;
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.65rem;
+}
+
+.paper-name {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  text-align: center;
+  color: var(--ink);
+  line-height: 1;
+  padding: 0.3rem 0;
+  letter-spacing: -1px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+}
+
+.paper-subtitle {
+  text-align: center;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.72rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--ink-faded);
+  border-top: var(--border-thin);
+  border-bottom: var(--border-thin);
+  padding: 0.35rem 0;
+  margin-bottom: 0.6rem;
+}
+
+.masthead-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.8rem;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.68rem;
+  color: var(--ink-light);
+}
+
+.edition-badge {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 10px;
+  font-size: 0.62rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   ORNAMENTAL DIVIDERS
+   ============================================================ */
+.divider {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--ink-faded);
+  letter-spacing: 8px;
+  line-height: 1;
+  margin: 0.3rem 0;
+}
+.divider-thick {
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  height: 6px;
+  margin: 0.4rem 0;
+}
+.divider-double {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  height: 4px;
+  margin: 0.3rem 0;
+}
+
+/* ============================================================
+   SECTION LABELS
+   ============================================================ */
+.section-tag {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  display: inline-block;
+  padding: 2px 10px;
+  margin-bottom: 0.5rem;
+}
+.section-tag.red { background: var(--red); }
+
+/* ============================================================
+   COLUMN GRID SYSTEM
+   ============================================================ */
+.col-grid {
+  display: grid;
+  gap: 0;
+  border-bottom: var(--border-thin);
+}
+.col-grid.c2 { grid-template-columns: 1fr 1fr; }
+.col-grid.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.col-grid.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.col-grid.c-wide { grid-template-columns: 2fr 1.2fr; }
+.col-grid.c-sidebar { grid-template-columns: 1.5fr 1fr; }
+
+.col {
+  padding: 1rem 1.2rem;
+  border-right: var(--border-thin);
+  position: relative;
+}
+.col:last-child { border-right: none; }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.headline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+.hl-1 { font-size: clamp(2rem, 4vw, 3rem); }
+.hl-2 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); }
+.hl-3 { font-size: clamp(1rem, 1.8vw, 1.35rem); }
+.hl-4 { font-size: 1rem; }
+.hl-italic { font-style: italic; }
+
+.deck {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--ink-light);
+  margin-bottom: 0.7rem;
+  line-height: 1.5;
+}
+
+.byline {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-faded);
+  margin-bottom: 0.6rem;
+  border-bottom: var(--border-thin);
+  padding-bottom: 0.4rem;
+}
+
+.body-text {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.78rem;
+  line-height: 1.85;
+  color: var(--ink-light);
+  text-align: justify;
+  hyphens: auto;
+}
+.body-text p { margin-bottom: 0.6rem; }
+.body-text p:first-child::first-letter {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.2rem;
+  font-weight: 900;
+  float: left;
+  line-height: 0.8;
+  margin: 0.05em 0.06em 0 0;
+  color: var(--ink);
+}
+.body-text strong { color: var(--ink); font-weight: 700; }
+
+/* ============================================================
+   SPECIAL ELEMENTS
+   ============================================================ */
+
+/* Pull Quote */
+.pull-quote {
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+.pull-quote p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pull-quote cite {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  color: var(--ink-faded);
+  display: block;
+  margin-top: 0.4rem;
+}
+
+/* Portrait box */
+.portrait-box {
+  border: var(--border);
+  background: var(--paper-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 0.8rem;
+}
+.portrait-img {
+  width: 110px; height: 130px;
+  background: 
+    repeating-linear-gradient(
+      45deg,
+      rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 1px,
+      transparent 1px, transparent 4px
+    ),
+    linear-gradient(135deg, #c8b888 0%, #a89060 50%, #8a7248 100%);
+  border: var(--border-thin);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  margin-bottom: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.portrait-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+}
+.portrait-caption {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.58rem;
+  text-align: center;
+  color: var(--ink-faded);
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+
+/* Skill chart — newspaper bar chart style */
+.skill-chart { margin: 0.8rem 0; }
+.skill-row-news {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  gap: 8px;
+}
+.skill-label-news {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  width: 80px;
+  flex-shrink: 0;
+  color: var(--ink-light);
+}
+.skill-track {
+  flex: 1;
+  height: 8px;
+  background: rgba(0,0,0,0.08);
+  border: 1px solid rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
+}
+.skill-fill-news {
+  height: 100%;
+  background: var(--ink);
+  animation: fillNews 1.5s ease forwards;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@keyframes fillNews { to { transform: scaleX(1); } }
+.skill-pct-news {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.58rem;
+  color: var(--ink-faded);
+  width: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Advertisement boxes */
+.ad-box {
+  border: var(--border);
+  padding: 0.9rem;
+  text-align: center;
+  background: var(--paper-dark);
+  margin: 0.6rem 0;
+  position: relative;
+}
+.ad-box::before, .ad-box::after {
+  content: '';
+  position: absolute;
+  border: 1px solid var(--ink);
+}
+.ad-box::before { inset: 3px; }
+.ad-box::after { inset: 5px; }
+.ad-title {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.3rem;
+  color: var(--ink);
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+}
+.ad-body {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  color: var(--ink-faded);
+  line-height: 1.8;
+  position: relative;
+  z-index: 1;
+  margin-top: 0.3rem;
+}
+.ad-cta {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 3px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.ad-cta:hover { background: var(--red); }
+
+/* Notice box */
+.notice-box {
+  border: var(--border-thick);
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0;
+  background: var(--paper-dark);
+  text-align: center;
+}
+.notice-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 0.75rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  border-bottom: var(--border-thin);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.notice-text {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.62rem;
+  color: var(--ink-faded);
+  line-height: 1.7;
+  letter-spacing: 1px;
+}
+.notice-text strong { color: var(--ink); }
+
+/* Badge strip */
+.badge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0.5rem 0;
+}
+.news-badge {
+  border: var(--border-thin);
+  padding: 2px 8px;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.58rem;
+  letter-spacing: 1px;
+  color: var(--ink-light);
+  background: transparent;
+  transition: all 0.2s;
+  cursor: default;
+}
+.news-badge:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.news-badge.filled {
+  background: var(--ink);
+  color: var(--paper);
+}
+.news-badge.red-fill {
+  background: var(--red);
+  color: var(--paper);
+  border-color: var(--red);
+}
+
+/* Project card */
+.project-card-news {
+  border: var(--border-thin);
+  padding: 0.8rem;
+  margin-bottom: 0.7rem;
+  background: transparent;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.project-card-news:hover { background: rgba(0,0,0,0.03); }
+.project-card-news:last-child { margin-bottom: 0; }
+.proj-headline {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+  line-height: 1.2;
+}
+.proj-deck {
+  font-family: 'Libre Baskerville', serif;
+  font-style: italic;
+  font-size: 0.68rem;
+  color: var(--ink-faded);
+  margin-bottom: 0.4rem;
+  line-height: 1.5;
+}
+.proj-meta {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.55rem;
+  letter-spacing: 1px;
+  color: var(--ink-very-faded);
+}
+
+/* Timeline */
+.timeline { margin: 0.5rem 0; }
+.timeline-item {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 0.9rem;
+  position: relative;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--ink);
+}
+.timeline-item::before {
+  content: '◆';
+  position: absolute;
+  left: -7px;
+  top: 0;
+  font-size: 0.5rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+.tl-date {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  color: var(--red);
+  flex-shrink: 0;
+  padding-top: 2px;
+  letter-spacing: 1px;
+}
+.tl-content { flex: 1; }
+.tl-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+.tl-sub {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.58rem;
+  color: var(--ink-faded);
+  letter-spacing: 1px;
+}
+.tl-body {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.68rem;
+  color: var(--ink-light);
+  line-height: 1.6;
+  margin-top: 0.25rem;
+}
+
+/* Award seal */
+.award-seal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper-dark);
+  text-align: center;
+  position: relative;
+  margin: 0.3rem;
+}
+.award-seal::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+.seal-icon { font-size: 1.4rem; }
+.seal-text {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.45rem;
+  letter-spacing: 0.5px;
+  color: var(--ink-faded);
+  line-height: 1.4;
+  max-width: 65px;
+  text-align: center;
+}
+
+/* Classified section */
+.classifieds {
+  column-count: 3;
+  column-gap: 1rem;
+  column-rule: 1px solid var(--ink);
+}
+.classified-item {
+  break-inside: avoid;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px dotted var(--ink-very-faded);
+}
+.classified-cat {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.55rem;
+  letter-spacing: 2px;
+  color: var(--red);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 2px;
+}
+.classified-text {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.65rem;
+  color: var(--ink-light);
+  line-height: 1.6;
+}
+
+/* Horizontal rule with ornament */
+.hr-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.3rem 0;
+}
+.hr-ornament::before, .hr-ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ink);
+}
+.hr-ornament span {
+  font-size: 0.6rem;
+  color: var(--ink-faded);
+}
+
+/* Contact strip */
+.contact-strip {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.contact-strip-title {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.8rem;
+}
+.contact-items {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.contact-item {
+  text-align: center;
+}
+.contact-item-label {
+  font-family: 'Special Elite', cursive;
+  font-size: 0.55rem;
+  letter-spacing: 2px;
+  color: rgba(242,234,216,0.5);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 2px;
+}
+.contact-item-val {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.78rem;
+  color: var(--paper);
+}
+
+/* Footer */
+.paper-footer {
+  background: var(--paper-dark);
+  border-top: var(--border-thick);
+  padding: 0.8rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  color: var(--ink-very-faded);
+}
+
+/* ============================================================
+   BREAKING NEWS TICKER
+   ============================================================ */
+.ticker-wrap {
+  background: var(--red);
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 2px solid var(--red-dark);
+  border-bottom: 2px solid var(--red-dark);
+}
+.ticker-label {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 4px 12px;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  vertical-align: middle;
+}
+.ticker-text {
+  display: inline-block;
+  animation: ticker 30s linear infinite;
+  padding: 4px 0;
+  font-family: 'Special Elite', cursive;
+  font-size: 0.65rem;
+  color: var(--paper);
+  letter-spacing: 1px;
+}
+@keyframes ticker {
+  from { transform: translateX(100vw); }
+  to { transform: translateX(-100%); }
+}
+
+/* ============================================================
+   HOVER INTERACTIONS
+   ============================================================ */
+.project-card-news:hover .proj-headline { color: var(--red); }
+a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 700px) {
+  .col-grid.c2, .col-grid.c3, .col-grid.c4,
+  .col-grid.c-wide, .col-grid.c-sidebar { grid-template-columns: 1fr; }
+  .page { padding: 0 1rem; }
+  .masthead { padding: 1rem 1rem 0; }
+  .contact-strip { padding: 1rem; }
+  .paper-footer { padding: 0.5rem 1rem; flex-direction: column; gap: 0.5rem; }
+  .classifieds { column-count: 1; }
+}
+
+/* ============================================================
+   PRINT / FOLD LINES aesthetic
+   ============================================================ */
+.fold-line {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0,0,0,0.1) 20%, rgba(0,0,0,0.1) 80%, transparent);
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<div class="desk">
+<div class="newspaper">
+
+  <!-- ═══════════════════════════════════
+       MASTHEAD
+       ═══════════════════════════════════ -->
+  <div class="masthead">
+    <div class="masthead-top">
+      <span>EST. AUGUST 2021 · HYDERABAD, INDIA</span>
+      <span class="masthead-motto">"All the Code That's Fit to Ship"</span>
+      <span>PRICE: ONE INTERVIEW OPPORTUNITY</span>
+    </div>
+    <div class="paper-name">The Daily Dev</div>
+    <div class="paper-subtitle">The Premier Chronicle of Frontend Engineering Excellence</div>
+    <div class="masthead-info">
+      <span>VOL. III · NO. 4</span>
+      <span class="edition-badge">Special Edition · Job Market 2026</span>
+      <span>RAJEEV SINGH, EDITOR-IN-CHIEF</span>
+    </div>
+  </div>
+
+  <!-- Breaking News Ticker -->
+  <div class="ticker-wrap">
+    <span class="ticker-label">BREAKING</span>
+    <span class="ticker-text">
+      &nbsp;&nbsp;&nbsp;★&nbsp; SENIOR FRONTEND DEVELOPER AVAILABLE FOR IMMEDIATE HIRE &nbsp;·&nbsp; 
+      REACT.JS SPECIALIST WITH 3.4 YEARS AT DXC TECHNOLOGY SEEKS NEW QUEST &nbsp;·&nbsp; 
+      AWS CERTIFIED ENGINEER OPEN TO EXCITING OPPORTUNITIES &nbsp;·&nbsp; 
+      EMPLOYEE OF THE MONTH WINNER (TWICE) ENTERS JOB MARKET &nbsp;·&nbsp; 
+      HYDERABAD'S FINEST PIXEL-PUSHER READY TO JOIN YOUR TEAM &nbsp;·&nbsp; 
+      CONTACT RAJEEV SINGH AT: rajeev60808331@gmail.com &nbsp;·&nbsp; 
+      ★&nbsp;&nbsp;&nbsp;
+    </span>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       FRONT PAGE — ROW 1
+       ═══════════════════════════════════ -->
+  <div class="page">
+    <div class="divider-thick" style="margin-top:0.8rem;"></div>
+
+    <div class="col-grid c-wide">
+
+      <!-- LEAD STORY -->
+      <div class="col">
+        <div class="section-tag red">Front Page</div>
+        <h1 class="headline hl-1">Local Engineer Crafts Interfaces of Extraordinary Distinction</h1>
+        <p class="deck">Sources confirm Rajeev Singh, 25, has been single-handedly revolutionising the digital experience at DXC Technology since August 2021 — and he is now seeking new challenges.</p>
+        <div class="byline">By Our Technology Correspondent &nbsp;|&nbsp; Hyderabad Bureau</div>
+
+        <div class="body-text">
+          <p>In what industry observers are calling "a remarkable career trajectory," <strong>Mr. Rajeev Singh</strong>, a Frontend Developer of considerable repute, has announced his availability for new professional engagements. Mr. Singh, who holds a Bachelor of Technology in Computer Engineering with a distinguished grade of <strong>8.2 out of 10</strong> from Rajiv Gandhi Proudyogiki Vishwavidyalaya, has spent the better part of three years and four months honing his craft at <strong>DXC Technology, Hyderabad</strong>.</p>
+          <p>Colleagues and supervisors alike speak in glowing terms of his contributions. "The man simply gets things done," remarked one anonymous associate. His expertise in <strong>React.js, JavaScript, HTML, and CSS</strong> has proven instrumental in the successful delivery of numerous enterprise-grade web applications.</p>
+        </div>
+
+        <div class="pull-quote">
+          <p>"The measure of a developer is not in the code he writes, but in the experiences he creates for those who use it."</p>
+          <cite>— Rajeev Singh, Frontend Developer Extraordinaire</cite>
+        </div>
+
+        <div class="body-text">
+          <p>Mr. Singh further distinguishes himself through his proficiency in cloud technologies. He holds active certifications from both <strong>Amazon Web Services</strong> (Cloud Practitioner, valid until July 2026) and <strong>Microsoft Azure</strong> (AZ-900 Fundamentals), making him a rare specimen capable of bridging the gap between modern frontend artistry and cloud infrastructure.</p>
+          <p>Those wishing to engage Mr. Singh's considerable talents are urged to correspond without delay, as interest is expected to be brisk. He may be reached at <strong>rajeev60808331@gmail.com</strong> or by telephone at <strong>+91 7389657681</strong>.</p>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <div class="col">
+        <div class="portrait-box">
+          <div class="portrait-img">🧑‍💻</div>
+          <div class="portrait-caption">
+            MR. RAJEEV SINGH<br>
+            Frontend Developer<br>
+            DXC Technology · Hyderabad<br>
+            ─────────────────<br>
+            "Available for Hire, 2026"
+          </div>
+        </div>
+
+        <div class="notice-box">
+          <div class="notice-title">◆ Status Report ◆</div>
+          <div class="notice-text">
+            <strong>POSITION:</strong> Analyst<br>
+            <strong>EMPLOYER:</strong> DXC Technology<br>
+            <strong>TENURE:</strong> Aug 2021 – Present<br>
+            <strong>LOCATION:</strong> Hyderabad, India<br>
+            <strong>AVAILABILITY:</strong> <strong>Open to Work</strong><br>
+            <strong>NOTICE PERIOD:</strong> Negotiable
+          </div>
+        </div>
+
+        <div style="margin-top:0.5rem;">
+          <div class="section-tag">Quick Facts</div>
+          <div class="badge-strip">
+            <span class="news-badge filled">React.js</span>
+            <span class="news-badge filled">JavaScript</span>
+            <span class="news-badge">Node.js</span>
+            <span class="news-badge">HTML / CSS</span>
+            <span class="news-badge">AWS ☁</span>
+            <span class="news-badge">Azure 🔷</span>
+            <span class="news-badge">C / C++</span>
+            <span class="news-badge">SQL</span>
+            <span class="news-badge">REST APIs</span>
+            <span class="news-badge red-fill">Open to Work</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /col-grid -->
+
+    <div class="divider-double"></div>
+
+    <!-- ═══════════════════════════════════
+         ROW 2 — SKILLS + TIMELINE + AD
+         ═══════════════════════════════════ -->
+    <div class="col-grid c3">
+
+      <!-- SKILLS -->
+      <div class="col">
+        <div class="section-tag">Skills Gazette</div>
+        <h2 class="headline hl-3">The Arsenal: A Comprehensive Survey of Technical Competencies</h2>
+        <div class="byline">Compiled by Our Technical Analysts</div>
+
+        <div class="skill-chart">
+          <div class="skill-row-news">
+            <div class="skill-label-news">React.js</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:90%"></div></div>
+            <div class="skill-pct-news">90%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">JavaScript</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:85%"></div></div>
+            <div class="skill-pct-news">85%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">HTML/CSS</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:90%"></div></div>
+            <div class="skill-pct-news">90%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">Node.js</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:70%"></div></div>
+            <div class="skill-pct-news">70%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">AWS</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:78%"></div></div>
+            <div class="skill-pct-news">78%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">Azure</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:72%"></div></div>
+            <div class="skill-pct-news">72%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">C / C++</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:85%"></div></div>
+            <div class="skill-pct-news">85%</div>
+          </div>
+          <div class="skill-row-news">
+            <div class="skill-label-news">SQL Server</div>
+            <div class="skill-track"><div class="skill-fill-news" style="width:74%"></div></div>
+            <div class="skill-pct-news">74%</div>
+          </div>
+        </div>
+
+        <div class="hr-ornament"><span>✦</span></div>
+        <div class="body-text" style="font-size:0.68rem;">
+          <p>Tools of the trade further include <strong>Postman, Jenkins, JIRA, Artifactory</strong>, alongside mastery of <strong>REST, SOAP, JSON</strong> and <strong>XML</strong> web service protocols.</p>
+        </div>
+      </div>
+
+      <!-- EXPERIENCE TIMELINE -->
+      <div class="col">
+        <div class="section-tag">Chronicle of Service</div>
+        <h2 class="headline hl-3">A Record of Professional Engagements & Academic Pursuits</h2>
+        <div class="byline">Historical Archives · Career Desk</div>
+
+        <div class="timeline" style="margin-top:0.8rem;">
+          <div class="timeline-item">
+            <div class="tl-date">2021–<br>Now</div>
+            <div class="tl-content">
+              <div class="tl-title">DXC Technology</div>
+              <div class="tl-sub">Analyst · Frontend Developer</div>
+              <div class="tl-body">Develops and maintains React.js enterprise applications. Bridges cross-functional teams to deliver complex modules on schedule. Manages release coordination.</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-date">2017–<br>2021</div>
+            <div class="tl-content">
+              <div class="tl-title">RGPV, Bhopal</div>
+              <div class="tl-sub">B.Tech · Computer Engineering</div>
+              <div class="tl-body">Graduated with distinction — GPA 8.2 / 10. Laid foundation in data structures, algorithms, DBMS, and software engineering principles.</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-date">2017</div>
+            <div class="tl-content">
+              <div class="tl-title">CBSE · 12th Grade</div>
+              <div class="tl-sub">Higher Secondary · 72.4%</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-date">2015</div>
+            <div class="tl-content">
+              <div class="tl-title">CBSE · 10th Grade</div>
+              <div class="tl-sub">Secondary · 64.6%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AD COLUMN -->
+      <div class="col">
+        <div class="ad-box">
+          <div class="ad-title">Hire This Man!</div>
+          <div class="ad-body">
+            Are you a company in search of a<br>
+            skilled Frontend Developer?<br>
+            Look no further than<br>
+            ─────────────────<br>
+            <strong style="font-size:0.75rem; font-family:'Playfair Display',serif; font-style:italic;">Mr. Rajeev Singh</strong><br>
+            ─────────────────<br>
+            React.js · JavaScript<br>
+            AWS ☁ · Azure 🔷<br>
+            3.4 Years Experience<br>
+            <br>
+            Certified. Awarded. Ready.<br>
+          </div>
+          <div class="ad-cta" onclick="document.getElementById('contact-section').scrollIntoView({behavior:'smooth'})">
+            Engage His Services
+          </div>
+        </div>
+
+        <div style="margin-top:0.8rem;">
+          <div class="section-tag">Certifications</div>
+          <div class="body-text" style="font-size:0.68rem; margin-top:0.5rem;">
+            <p>☁️ <strong>AWS Cloud Practitioner</strong><br><span style="color:var(--ink-faded);">Valid until July 2026</span></p>
+            <br>
+            <p>🔷 <strong>AZ-900 Microsoft Azure</strong><br><span style="color:var(--ink-faded);">Fundamentals Certified</span></p>
+            <br>
+            <p>📋 <strong>INS 24 / AIT 24</strong><br><span style="color:var(--ink-faded);">General Insurance</span></p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /col-grid row 2 -->
+
+    <div class="divider-double"></div>
+
+    <!-- ═══════════════════════════════════
+         ROW 3 — PROJECTS
+         ═══════════════════════════════════ -->
+    <div class="col-grid c-sidebar">
+
+      <div class="col">
+        <div class="section-tag red">Projects Portfolio</div>
+        <h2 class="headline hl-2 hl-italic">Notable Works & Engineering Achievements of Considerable Merit</h2>
+        <div class="byline">Projects Correspondent · Technology Desk</div>
+
+        <div class="project-card-news">
+          <div class="proj-headline">E-Commerce Administration Dashboard Completed to High Acclaim</div>
+          <div class="proj-deck">A full-featured React.js dashboard delivering real-time analytics, order tracking, and inventory management with REST API integration.</div>
+          <div class="badge-strip">
+            <span class="news-badge">React.js</span>
+            <span class="news-badge">Node.js</span>
+            <span class="news-badge">REST API</span>
+            <span class="news-badge">CSS3</span>
+          </div>
+        </div>
+
+        <div class="project-card-news">
+          <div class="proj-headline">Cloud Resource Monitor Wins Praise for Operational Clarity</div>
+          <div class="proj-deck">AWS-integrated monitoring application presenting real-time cloud resource utilisation with automated alert systems and cost optimisation recommendations.</div>
+          <div class="badge-strip">
+            <span class="news-badge">AWS</span>
+            <span class="news-badge">React.js</span>
+            <span class="news-badge">JavaScript</span>
+          </div>
+        </div>
+
+        <div class="project-card-news">
+          <div class="proj-headline">Enterprise Analytics Portal Handles Data at Scale with Grace</div>
+          <div class="proj-deck">ASP.NET and React-powered portal serving complex data visualisations, multi-role authentication, and automated report generation for enterprise clients.</div>
+          <div class="badge-strip">
+            <span class="news-badge">ASP.Net</span>
+            <span class="news-badge">React.js</span>
+            <span class="news-badge">SQL Server</span>
+            <span class="news-badge">C#</span>
+          </div>
+        </div>
+
+        <div class="project-card-news">
+          <div class="proj-headline">Custom Component Library: Thirty Modules, Zero Compromises</div>
+          <div class="proj-deck">Bespoke reusable React component library featuring 30+ WCAG-compliant components, Storybook documentation, and comprehensive Jest test coverage.</div>
+          <div class="badge-strip">
+            <span class="news-badge">React.js</span>
+            <span class="news-badge">Storybook</span>
+            <span class="news-badge">Jest</span>
+            <span class="news-badge">CSS Modules</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AWARDS & HONOURS -->
+      <div class="col">
+        <div class="section-tag">Honours & Awards</div>
+        <h2 class="headline hl-3">The Accolades: A Gallery of Corporate Recognition</h2>
+        <div class="byline">Awards Correspondent</div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; margin:0.8rem 0;">
+          <div class="award-seal">
+            <div class="seal-icon">🏆</div>
+            <div class="seal-text">Employee of the Month Jun 2024</div>
+          </div>
+          <div class="award-seal">
+            <div class="seal-icon">🏆</div>
+            <div class="seal-text">Employee of the Month Aug 2024</div>
+          </div>
+          <div class="award-seal">
+            <div class="seal-icon">🤝</div>
+            <div class="seal-text">FY24 H1 Collaborators Award</div>
+          </div>
+          <div class="award-seal">
+            <div class="seal-icon">⚡</div>
+            <div class="seal-text">DXC India Quarterly Champs</div>
+          </div>
+          <div class="award-seal">
+            <div class="seal-icon">📸</div>
+            <div class="seal-text">DXC Utsav Winner Photography</div>
+          </div>
+        </div>
+
+        <div class="hr-ornament"><span>◆</span></div>
+
+        <div class="body-text" style="font-size:0.68rem;">
+          <p>The above honours represent an extraordinary record of excellence. Mr. Singh was recognised not once but <strong>twice</strong> as Employee of the Month within a single calendar year — a distinction achieved by precious few.</p>
+          <p>His collaborative spirit, demonstrated by the <strong>FY24 H1 Collaborators Award</strong>, further attests to his capacity to elevate the teams around him.</p>
+        </div>
+
+        <div class="notice-box" style="margin-top:0.8rem;">
+          <div class="notice-title">◆ Available Languages ◆</div>
+          <div class="notice-text">
+            <strong>English</strong> — Professional Proficiency<br>
+            <strong>Hindi</strong> — Native Speaker
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /col-grid row 3 -->
+
+    <div class="divider-double"></div>
+
+    <!-- ═══════════════════════════════════
+         ROW 4 — CLASSIFIEDS
+         ═══════════════════════════════════ -->
+    <div style="padding: 0.8rem 1.2rem;">
+      <div class="section-tag">Classifieds & Personal Notices</div>
+      <h3 class="headline hl-4" style="margin-bottom:0.7rem;">Personal Announcements, Professional Notices & Statements of Intent</h3>
+
+      <div class="classifieds">
+        <div class="classified-item">
+          <span class="classified-cat">Seeking Employment</span>
+          <div class="classified-text">FRONTEND DEVELOPER, 3.4 yrs exp, React.js specialist, AWS certified, seeks full-time position at growth-oriented tech company. Immediate availability. Contact: rajeev60808331@gmail.com</div>
+        </div>
+        <div class="classified-item">
+          <span class="classified-cat">Technical Services</span>
+          <div class="classified-text">REACT.JS development, HTML/CSS craftsmanship, REST API integration, Node.js backends. Enterprise-grade quality. DXC Technology veteran. Portfolio available upon request.</div>
+        </div>
+        <div class="classified-item">
+          <span class="classified-cat">Certifications</span>
+          <div class="classified-text">CERTIFIED by Amazon Web Services (Cloud Practitioner) and Microsoft Azure (AZ-900). Documentation available. Valid credentials on file. Will present upon interview.</div>
+        </div>
+        <div class="classified-item">
+          <span class="classified-cat">Relocating</span>
+          <div class="classified-text">CURRENTLY BASED in Hyderabad, India. Open to remote, hybrid, or in-office arrangements. Willing to discuss relocation for the right opportunity.</div>
+        </div>
+        <div class="classified-item">
+          <span class="classified-cat">References</span>
+          <div class="classified-text">OUTSTANDING REFERENCES available from DXC Technology supervisors and colleagues. Multiple award-winning track record. Team player of established repute.</div>
+        </div>
+        <div class="classified-item">
+          <span class="classified-cat">Education</span>
+          <div class="classified-text">B.TECH Computer Engineering, RGPV Bhopal, 2021. GPA: 8.2/10. Strong foundation in data structures, algorithms, DBMS, MVC architecture and software engineering.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+  <div class="fold-line"></div>
+
+  <!-- ═══════════════════════════════════
+       CONTACT STRIP
+       ═══════════════════════════════════ -->
+  <div class="contact-strip" id="contact-section">
+    <div class="contact-strip-title">Send a Dispatch</div>
+    <div class="contact-items">
+      <div class="contact-item">
+        <span class="contact-item-label">By Electronic Post</span>
+        <div class="contact-item-val">rajeev60808331@gmail.com</div>
+      </div>
+      <div class="contact-item">
+        <span class="contact-item-label">By Telephone</span>
+        <div class="contact-item-val">+91 7389657681</div>
+      </div>
+      <div class="contact-item">
+        <span class="contact-item-label">Bureau Location</span>
+        <div class="contact-item-val">Hyderabad, India</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════ -->
+  <div class="paper-footer">
+    <span>THE DAILY DEV · EST. 2021 · PRINTED ON RECYCLED PIXELS</span>
+    <span>© 2026 RAJEEV SINGH · ALL RIGHTS RESERVED</span>
+    <span>HYDERABAD MORNING EDITION · VOLUME III</span>
+  </div>
+
+</div><!-- /newspaper -->
+</div><!-- /desk -->
+</body>
+</html>

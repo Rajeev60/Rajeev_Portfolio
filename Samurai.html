@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rajeev Singh — The Code Samurai Chronicles</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Noto+Serif+JP:wght@300;400;700&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #e63946;
+    --gold: #ffd60a;
+    --ink: #0a0a0f;
+    --deep-ink: #05050a;
+    --mist: #e8e8f0;
+    --sakura: #ffb3c6;
+    --cyan: #00f5ff;
+    --purple: #7b2fff;
+    --chapter-bg: #0d0d1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep-ink);
+    color: var(--mist);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 20px; height: 20px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--crimson);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Floating particles */
+  #particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; width: 100%;
+    padding: 1rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(5,5,10,0.9), transparent);
+    border-bottom: 1px solid rgba(255,214,10,0.1);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(255,214,10,0.5);
+    letter-spacing: 2px;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--mist);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO — Opening Scroll */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 50%, #1a0a2e 0%, #05050a 70%);
+  }
+  .hero-bg-art {
+    position: absolute;
+    inset: 0;
+    background: 
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800' viewBox='0 0 800 800'%3E%3Ccircle cx='400' cy='400' r='300' fill='none' stroke='rgba(255,214,10,0.05)' stroke-width='1'/%3E%3Ccircle cx='400' cy='400' r='200' fill='none' stroke='rgba(255,214,10,0.08)' stroke-width='1'/%3E%3Ccircle cx='400' cy='400' r='100' fill='none' stroke='rgba(255,214,10,0.12)' stroke-width='1'/%3E%3Cline x1='100' y1='400' x2='700' y2='400' stroke='rgba(255,214,10,0.04)' stroke-width='1'/%3E%3Cline x1='400' y1='100' x2='400' y2='700' stroke='rgba(255,214,10,0.04)' stroke-width='1'/%3E%3C/svg%3E") center/cover;
+    animation: rotateSlow 60s linear infinite;
+  }
+  @keyframes rotateSlow { to { transform: rotate(360deg); } }
+
+  .moon {
+    position: absolute;
+    top: 12%; right: 15%;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff9e6, #ffd60a 40%, #ff8800 80%, #cc5500);
+    box-shadow: 0 0 40px rgba(255,214,10,0.4), 0 0 80px rgba(255,214,10,0.2), 0 0 150px rgba(255,140,0,0.1);
+    animation: moonPulse 4s ease-in-out infinite;
+  }
+  @keyframes moonPulse {
+    0%,100% { box-shadow: 0 0 40px rgba(255,214,10,0.4), 0 0 80px rgba(255,214,10,0.2); }
+    50% { box-shadow: 0 0 60px rgba(255,214,10,0.6), 0 0 120px rgba(255,214,10,0.3); }
+  }
+
+  /* Mountain silhouettes */
+  .mountains {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40%;
+  }
+  .mountain {
+    position: absolute;
+    bottom: 0;
+    width: 0; height: 0;
+    border-style: solid;
+  }
+  .m1 { left: -5%; border-width: 0 200px 350px 200px; border-color: transparent transparent #0f0f1e transparent; }
+  .m2 { left: 15%; border-width: 0 300px 450px 300px; border-color: transparent transparent #12122a transparent; }
+  .m3 { left: 38%; border-width: 0 180px 280px 180px; border-color: transparent transparent #0d0d1f transparent; }
+  .m4 { right: 15%; border-width: 0 250px 380px 250px; border-color: transparent transparent #111127 transparent; }
+  .m5 { right: -5%; border-width: 0 180px 300px 180px; border-color: transparent transparent #0e0e20 transparent; }
+
+  /* Cherry tree */
+  .cherry-tree {
+    position: absolute;
+    bottom: 0; left: 5%;
+    opacity: 0.4;
+  }
+  .tree-trunk {
+    width: 8px; height: 120px;
+    background: linear-gradient(to top, #3a1a00, #5a2800);
+    margin: 0 auto;
+  }
+  .tree-branch {
+    position: absolute;
+    background: #3a1a00;
+    border-radius: 4px;
+  }
+
+  /* Torii gate */
+  .torii {
+    position: absolute;
+    bottom: 15%; right: 8%;
+    opacity: 0.25;
+  }
+  .torii svg { width: 80px; height: 100px; }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+  }
+
+  .scroll-label {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    letter-spacing: 5px;
+    color: var(--gold);
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 2s ease forwards;
+  }
+
+  .hero-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--gold) 0%, #fff5cc 40%, var(--crimson) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(255,214,10,0.3));
+    animation: heroReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  @keyframes heroReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    letter-spacing: 6px;
+    color: var(--mist);
+    margin-top: 1rem;
+    animation: fadeIn 2s 0.5s ease forwards;
+    opacity: 0;
+  }
+  .hero-title {
+    font-size: 1rem;
+    letter-spacing: 4px;
+    color: var(--sakura);
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    animation: fadeIn 2s 1s ease forwards;
+    opacity: 0;
+  }
+  .hero-subtitle {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+    color: rgba(232,232,240,0.6);
+    font-style: italic;
+    animation: fadeIn 2s 1.5s ease forwards;
+    opacity: 0;
+    font-family: 'Noto Serif JP', serif;
+    line-height: 1.8;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    animation: fadeIn 2s 2s ease forwards;
+    opacity: 0;
+  }
+  .btn-primary {
+    display: inline-block;
+    padding: 0.9rem 2.5rem;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: -1;
+  }
+  .btn-primary:hover { color: var(--ink); }
+  .btn-primary:hover::before { transform: translateX(0); }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeIn 3s 2.5s forwards;
+    opacity: 0;
+  }
+  .scroll-indicator span {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: rgba(232,232,240,0.4);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%,100% { opacity: 0.3; transform: scaleY(0.8); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  /* CHAPTER HEADERS */
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+  .chapter-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: var(--gold);
+    opacity: 0.6;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  .chapter-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    opacity: 0.3;
+  }
+  .chapter-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    background: linear-gradient(135deg, var(--gold), var(--mist));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+  .chapter-subtitle {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: rgba(232,232,240,0.4);
+    letter-spacing: 3px;
+    margin-top: 0.5rem;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    padding: 8rem 6rem;
+    min-height: 60vh;
+  }
+  section:nth-child(even) { background: var(--chapter-bg); }
+
+  /* STORY / ABOUT */
+  #story {
+    background: linear-gradient(135deg, #0a0510 0%, #0d0a1a 50%, #0a0a0f 100%);
+  }
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6rem;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .character-card {
+    position: sticky;
+    top: 8rem;
+    text-align: center;
+  }
+  .character-avatar {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    margin: 0 auto 1.5rem;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 40% 35%, #2a1a3e 0%, #0d0a1a 100%);
+    box-shadow: 0 0 30px rgba(255,214,10,0.2), inset 0 0 30px rgba(123,47,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+  }
+  .char-ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,214,10,0.3);
+    animation: ringRotate 8s linear infinite;
+  }
+  @keyframes ringRotate { to { transform: rotate(360deg); } }
+  .char-ring::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .char-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .char-class {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: var(--sakura);
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+  .stat-bars { margin-top: 2rem; text-align: left; }
+  .stat-row { margin-bottom: 1rem; }
+  .stat-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: rgba(232,232,240,0.6);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+  }
+  .stat-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--gold), var(--crimson));
+    animation: fillBar 2s ease forwards;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @keyframes fillBar { to { transform: scaleX(1); } }
+
+  .story-text { }
+  .story-scroll {
+    background: linear-gradient(135deg, rgba(255,214,10,0.03), rgba(123,47,255,0.03));
+    border: 1px solid rgba(255,214,10,0.1);
+    border-radius: 2px;
+    padding: 2.5rem;
+    position: relative;
+  }
+  .story-scroll::before {
+    content: '巻 一';
+    position: absolute;
+    top: -0.7rem; left: 2rem;
+    background: var(--chapter-bg);
+    padding: 0 0.8rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+  .story-scroll p {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    line-height: 2;
+    color: rgba(232,232,240,0.8);
+    margin-bottom: 1.5rem;
+  }
+  .story-scroll p:last-child { margin-bottom: 0; }
+  .story-scroll p span.highlight {
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .story-scroll p span.accent { color: var(--sakura); }
+
+  /* SKILLS — Arsenal */
+  #arsenal {
+    background: radial-gradient(ellipse at 20% 80%, rgba(230,57,70,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,245,255,0.05) 0%, transparent 60%),
+                var(--deep-ink);
+  }
+  .arsenal-inner { max-width: 1200px; margin: 0 auto; }
+
+  .skills-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+  .skill-category {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  }
+  .skill-category:hover {
+    border-color: rgba(255,214,10,0.3);
+    transform: translateY(-4px);
+  }
+  .skill-category::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 20px; height: 20px;
+    background: var(--gold);
+    clip-path: polygon(0 0, 100% 100%, 100% 0);
+    opacity: 0.3;
+  }
+  .skill-cat-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .skill-cat-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .skill-tag {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: rgba(232,232,240,0.7);
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.02);
+  }
+  .skill-tag.primary {
+    border-color: rgba(255,214,10,0.4);
+    color: var(--gold);
+    background: rgba(255,214,10,0.05);
+  }
+  .skill-tag:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,245,255,0.05);
+  }
+
+  /* QUESTS — Experience */
+  #quests {
+    background: linear-gradient(180deg, #0d0d1a 0%, #080812 100%);
+  }
+  .quests-inner { max-width: 1000px; margin: 0 auto; }
+  .quest-timeline { position: relative; }
+  .quest-timeline::before {
+    content: '';
+    position: absolute;
+    left: 30px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    opacity: 0.3;
+  }
+  .quest-item {
+    display: flex;
+    gap: 2.5rem;
+    margin-bottom: 4rem;
+    position: relative;
+  }
+  .quest-marker {
+    width: 60px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .quest-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--deep-ink);
+    box-shadow: 0 0 15px rgba(255,214,10,0.5);
+    margin-top: 0.5rem;
+    flex-shrink: 0;
+  }
+  .quest-content {
+    flex: 1;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 2rem;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+  .quest-content:hover { border-color: rgba(255,214,10,0.2); }
+  .quest-content::before {
+    content: '';
+    position: absolute;
+    left: -9px; top: 0.9rem;
+    width: 0; height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid rgba(255,255,255,0.05);
+  }
+  .quest-rank {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    background: rgba(255,214,10,0.1);
+    border: 1px solid rgba(255,214,10,0.3);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .quest-org {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--mist);
+    letter-spacing: 1px;
+  }
+  .quest-role { color: var(--sakura); font-size: 0.9rem; letter-spacing: 2px; margin-top: 0.3rem; }
+  .quest-date { color: rgba(232,232,240,0.3); font-size: 0.8rem; letter-spacing: 2px; margin-top: 0.5rem; }
+  .quest-desc {
+    margin-top: 1.2rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: rgba(232,232,240,0.65);
+  }
+  .quest-desc li {
+    list-style: none;
+    padding-left: 1.2rem;
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+  .quest-desc li::before {
+    content: '⚔';
+    position: absolute;
+    left: 0;
+    font-size: 0.7rem;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* EDUCATION — Dojo */
+  #dojo {
+    background: radial-gradient(ellipse at center, #0d0a1a 0%, var(--deep-ink) 70%);
+  }
+  .dojo-inner { max-width: 900px; margin: 0 auto; }
+  .dojo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+  .dojo-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .dojo-card:hover {
+    border-color: rgba(255,214,10,0.3);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .dojo-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .dojo-card:hover::after { opacity: 1; }
+  .dojo-level {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: var(--gold);
+    opacity: 0.6;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .dojo-degree {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    color: var(--mist);
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+  .dojo-school {
+    color: rgba(232,232,240,0.5);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    font-family: 'Noto Serif JP', serif;
+  }
+  .dojo-year { color: var(--sakura); font-size: 0.8rem; margin-top: 0.5rem; letter-spacing: 2px; }
+  .dojo-grade {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .dojo-grade-bar {
+    flex: 1; height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .dojo-grade-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--gold), var(--cyan));
+    border-radius: 2px;
+    transition: width 2s ease;
+  }
+  .dojo-grade-num { font-size: 0.8rem; color: var(--gold); letter-spacing: 1px; }
+
+  /* ACHIEVEMENTS */
+  #honors {
+    background: linear-gradient(135deg, #08080f 0%, #0d0d1a 100%);
+  }
+  .honors-inner { max-width: 1100px; margin: 0 auto; }
+  .honors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  .honor-card {
+    background: linear-gradient(135deg, rgba(255,214,10,0.03), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,214,10,0.1);
+    padding: 1.8rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .honor-card:hover {
+    border-color: rgba(255,214,10,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 40px rgba(255,214,10,0.08);
+  }
+  .honor-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .honor-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+  .honor-desc { font-size: 0.8rem; color: rgba(232,232,240,0.5); letter-spacing: 1px; }
+  .honor-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,214,10,0.05), transparent 70%);
+  }
+
+  /* CERTIFICATIONS */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .cert-card {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.5rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.3s;
+  }
+  .cert-card:hover {
+    border-color: rgba(0,245,255,0.3);
+    box-shadow: 0 0 20px rgba(0,245,255,0.05);
+  }
+  .cert-badge {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cert-info { }
+  .cert-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    color: var(--mist);
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .cert-valid { font-size: 0.75rem; color: var(--cyan); letter-spacing: 2px; margin-top: 0.2rem; opacity: 0.7; }
+
+  /* CONTACT */
+  #contact {
+    background: radial-gradient(ellipse at center bottom, #1a0a2e 0%, #05050a 60%);
+    text-align: center;
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .contact-inner { max-width: 700px; margin: 0 auto; }
+  .contact-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 5rem;
+    color: rgba(255,214,10,0.1);
+    margin-bottom: 2rem;
+    display: block;
+  }
+  .contact-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    line-height: 2;
+    color: rgba(232,232,240,0.6);
+    margin-bottom: 3rem;
+  }
+  .contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem; }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 2rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--mist);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .contact-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,214,10,0.1);
+  }
+  .contact-link-icon { font-size: 1.2rem; }
+
+  /* FOOTER */
+  footer {
+    background: var(--deep-ink);
+    text-align: center;
+    padding: 3rem;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  footer p {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: rgba(232,232,240,0.2);
+    text-transform: uppercase;
+    font-family: 'Noto Serif JP', serif;
+  }
+  footer span { color: var(--gold); opacity: 0.5; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--deep-ink); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); opacity: 0.3; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    section { padding: 5rem 2rem; }
+    .story-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .character-card { position: static; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-kanji { font-size: 5rem; }
+    .hero-name { font-size: 1.3rem; }
+  }
+
+  /* Reveal animation on scroll */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div id="particles"></div>
+
+<nav>
+  <div class="nav-logo">侍 RS</div>
+  <ul class="nav-links">
+    <li><a href="#story">Story</a></li>
+    <li><a href="#arsenal">Arsenal</a></li>
+    <li><a href="#quests">Quests</a></li>
+    <li><a href="#dojo">Dojo</a></li>
+    <li><a href="#honors">Honors</a></li>
+    <li><a href="#contact">Summon</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-art"></div>
+  <div class="moon"></div>
+  <div class="mountains">
+    <div class="mountain m1"></div>
+    <div class="mountain m2"></div>
+    <div class="mountain m3"></div>
+    <div class="mountain m4"></div>
+    <div class="mountain m5"></div>
+  </div>
+
+  <div class="hero-content">
+    <p class="scroll-label">— Chapter I: The Beginning —</p>
+    <div class="hero-kanji">侍</div>
+    <h1 class="hero-name">Rajeev Singh</h1>
+    <p class="hero-title">The Code Samurai ⚔ Frontend Developer</p>
+    <p class="hero-subtitle">
+      "In the land of digital realms, one warrior rose<br>
+      to craft interfaces as sharp as a katana's edge."
+    </p>
+    <div class="hero-cta">
+      <a href="#story" class="btn-primary">Begin The Chronicle</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STORY / ABOUT -->
+<section id="story">
+  <div class="story-grid">
+    <div class="character-card reveal">
+      <div class="character-avatar">
+        <div class="char-ring"></div>
+        🧑‍💻
+      </div>
+      <div class="char-name">Rajeev Singh</div>
+      <div class="char-class">⚔ Code Samurai · Rank: Analyst</div>
+
+      <div class="stat-bars">
+        <div class="stat-row">
+          <div class="stat-label"><span>React.js</span><span>90%</span></div>
+          <div class="stat-bar"><div class="stat-fill" style="--w:0.9; width:90%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>JavaScript</span><span>85%</span></div>
+          <div class="stat-bar"><div class="stat-fill" style="width:85%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>HTML/CSS</span><span>90%</span></div>
+          <div class="stat-bar"><div class="stat-fill" style="width:90%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>Node.js</span><span>70%</span></div>
+          <div class="stat-bar"><div class="stat-fill" style="width:70%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>Cloud (AWS/Azure)</span><span>75%</span></div>
+          <div class="stat-bar"><div class="stat-fill" style="width:75%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-text reveal">
+      <div class="chapter-header">
+        <div class="chapter-number">CHAPTER I</div>
+        <div>
+          <h2 class="chapter-title">The Origin Arc</h2>
+          <p class="chapter-subtitle">我が物語の始まり — The Beginning of My Story</p>
+        </div>
+        <div class="chapter-line"></div>
+      </div>
+
+      <div class="story-scroll">
+        <p>
+          In the ancient city of <span class="highlight">Hyderabad</span>, where tradition meets technology,
+          a warrior was forged — not in the fires of a forge, but in the glow of a monitor.
+          <span class="accent">Rajeev Singh</span> chose the path of the Frontend Developer,
+          mastering the sacred arts of <span class="highlight">React.js, JavaScript, and HTML/CSS</span>.
+        </p>
+        <p>
+          After completing his training at the <span class="highlight">Rajiv Gandhi Proudyogiki Vishwavidyalaya</span>
+          with an 8.2 GPA — a mark of exceptional discipline — he entered the
+          corporate realm of <span class="highlight">DXC Technology</span>, where he has been fighting
+          battles against bugs and building digital kingdoms since <span class="accent">August 2021</span>.
+        </p>
+        <p>
+          With <span class="highlight">3.4+ years</span> of experience wielding modern frontend frameworks,
+          and a quiver full of cloud certifications including
+          <span class="accent">AWS Cloud Practitioner</span> and <span class="accent">Azure AZ-900</span>,
+          Rajeev seeks a new quest — a challenging Frontend role where his blade
+          can carve the most extraordinary user experiences.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS / ARSENAL -->
+<section id="arsenal">
+  <div class="arsenal-inner">
+    <div class="chapter-header reveal">
+      <div class="chapter-number">CHAPTER II</div>
+      <div>
+        <h2 class="chapter-title">The Arsenal</h2>
+        <p class="chapter-subtitle">武器庫 — Weapons & Abilities</p>
+      </div>
+      <div class="chapter-line"></div>
+    </div>
+
+    <div class="skills-categories">
+      <div class="skill-category reveal">
+        <div class="skill-cat-icon">⚔️</div>
+        <div class="skill-cat-name">Sacred Weapons<br><small style="font-size:0.6rem;opacity:0.5;">Programming Languages</small></div>
+        <div class="skill-tags">
+          <span class="skill-tag primary">C</span>
+          <span class="skill-tag primary">C++</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">C#</span>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-icon">🌐</div>
+        <div class="skill-cat-name">Combat Arts<br><small style="font-size:0.6rem;opacity:0.5;">Web Development</small></div>
+        <div class="skill-tags">
+          <span class="skill-tag primary">React.js</span>
+          <span class="skill-tag primary">JavaScript</span>
+          <span class="skill-tag primary">HTML</span>
+          <span class="skill-tag primary">CSS</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">ASP.Net</span>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-icon">🛠️</div>
+        <div class="skill-cat-name">Mystical Tools<br><small style="font-size:0.6rem;opacity:0.5;">Tools & Technologies</small></div>
+        <div class="skill-tags">
+          <span class="skill-tag">SQL Server</span>
+          <span class="skill-tag">Postman</span>
+          <span class="skill-tag">Jenkins</span>
+          <span class="skill-tag">JIRA</span>
+          <span class="skill-tag">Artifactory</span>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-icon">☁️</div>
+        <div class="skill-cat-name">Sky Realm Powers<br><small style="font-size:0.6rem;opacity:0.5;">Cloud Platforms</small></div>
+        <div class="skill-tags">
+          <span class="skill-tag primary">AWS</span>
+          <span class="skill-tag primary">Azure</span>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-icon">📡</div>
+        <div class="skill-cat-name">Arcane Protocols<br><small style="font-size:0.6rem;opacity:0.5;">Web Services</small></div>
+        <div class="skill-tags">
+          <span class="skill-tag">REST</span>
+          <span class="skill-tag">SOAP</span>
+          <span class="skill-tag">JSON</span>
+          <span class="skill-tag">XML</span>
+        </div>
+      </div>
+
+      <div class="skill-category reveal">
+        <div class="skill-cat-icon">🧠</div>
+        <div class="skill-cat-name">Ancient Knowledge<br><small style="font-size:0.6rem;opacity:0.5;">Concepts & Theory</small></div>
+        <div class="skill-tags">
+          <span class="skill-tag">Data Structures</span>
+          <span class="skill-tag">DBMS</span>
+          <span class="skill-tag">MVC</span>
+          <span class="skill-tag">Debugging</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTS / EXPERIENCE -->
+<section id="quests">
+  <div class="quests-inner">
+    <div class="chapter-header reveal">
+      <div class="chapter-number">CHAPTER III</div>
+      <div>
+        <h2 class="chapter-title">The Grand Quests</h2>
+        <p class="chapter-subtitle">冒険の記録 — Battle Chronicles</p>
+      </div>
+      <div class="chapter-line"></div>
+    </div>
+
+    <div class="quest-timeline">
+      <div class="quest-item reveal">
+        <div class="quest-marker">
+          <div class="quest-dot"></div>
+        </div>
+        <div class="quest-content">
+          <span class="quest-rank">⚔ Active Quest · S-Rank</span>
+          <div class="quest-org">DXC Technology</div>
+          <div class="quest-role">Analyst — Frontend Warrior</div>
+          <div class="quest-date">📅 August 2021 — Present · Hyderabad, India</div>
+          <ul class="quest-desc">
+            <li>Analysed complex project terrains to identify requirements and provide accurate estimates for development timelines, ensuring the guild meets its deadlines with precision.</li>
+            <li>Formed alliances with multiple cross-functional teams, uniting forces to accomplish critical project objectives — a true team player on the digital battlefield.</li>
+            <li>Supported the release battalion in ensuring smooth deployment of front-end deliverables, guarding every launch like a sentinel of quality.</li>
+            <li>Battled bugs and performance demons across React.js applications, maintaining pristine code quality across the kingdom's digital infrastructure.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION / DOJO -->
+<section id="dojo">
+  <div class="dojo-inner">
+    <div class="chapter-header reveal">
+      <div class="chapter-number">CHAPTER IV</div>
+      <div>
+        <h2 class="chapter-title">The Sacred Dojo</h2>
+        <p class="chapter-subtitle">修行場 — Training Grounds</p>
+      </div>
+      <div class="chapter-line"></div>
+    </div>
+
+    <div class="dojo-cards">
+      <div class="dojo-card reveal">
+        <div class="dojo-level">🎓 Ultimate Scroll · B.Tech</div>
+        <div class="dojo-degree">Computer Engineering</div>
+        <div class="dojo-school">Rajiv Gandhi Proudyogiki Vishwavidyalaya, Bhopal</div>
+        <div class="dojo-year">2021</div>
+        <div class="dojo-grade">
+          <div class="dojo-grade-bar"><div class="dojo-grade-fill" style="width: 82%;"></div></div>
+          <span class="dojo-grade-num">8.2 / 10</span>
+        </div>
+      </div>
+
+      <div class="dojo-card reveal">
+        <div class="dojo-level">📜 Advanced Scroll · 12th Grade</div>
+        <div class="dojo-degree">CBSE · Higher Secondary</div>
+        <div class="dojo-school">Central Board of Secondary Education</div>
+        <div class="dojo-year">2017</div>
+        <div class="dojo-grade">
+          <div class="dojo-grade-bar"><div class="dojo-grade-fill" style="width: 72.4%;"></div></div>
+          <span class="dojo-grade-num">72.4%</span>
+        </div>
+      </div>
+
+      <div class="dojo-card reveal">
+        <div class="dojo-level">📖 Foundation Scroll · 10th Grade</div>
+        <div class="dojo-degree">CBSE · Secondary</div>
+        <div class="dojo-school">Central Board of Secondary Education</div>
+        <div class="dojo-year">2015</div>
+        <div class="dojo-grade">
+          <div class="dojo-grade-bar"><div class="dojo-grade-fill" style="width: 64.6%;"></div></div>
+          <span class="dojo-grade-num">64.6%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Certifications -->
+    <div style="margin-top: 4rem;">
+      <h3 class="chapter-title reveal" style="font-size: 1.3rem; margin-bottom: 0.5rem;">Sacred Seals · Certifications</h3>
+      <p class="chapter-subtitle reveal" style="margin-bottom: 0;">認定証 — Proof of Mastery</p>
+      <div class="certs-grid">
+        <div class="cert-card reveal">
+          <div class="cert-badge">☁️</div>
+          <div class="cert-info">
+            <div class="cert-name">AWS Certified Cloud Practitioner</div>
+            <div class="cert-valid">✓ Valid Until July 2026</div>
+          </div>
+        </div>
+        <div class="cert-card reveal">
+          <div class="cert-badge">🔷</div>
+          <div class="cert-info">
+            <div class="cert-name">AZ-900: Microsoft Azure Fundamentals</div>
+            <div class="cert-valid">✓ Verified Seal</div>
+          </div>
+        </div>
+        <div class="cert-card reveal">
+          <div class="cert-badge">📋</div>
+          <div class="cert-info">
+            <div class="cert-name">INS 24 / AIT 24: General Insurance</div>
+            <div class="cert-valid">✓ Verified Seal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS / HONORS -->
+<section id="honors">
+  <div class="honors-inner">
+    <div class="chapter-header reveal">
+      <div class="chapter-number">CHAPTER V</div>
+      <div>
+        <h2 class="chapter-title">The Hall of Honors</h2>
+        <p class="chapter-subtitle">栄光の殿堂 — Trophies & Accolades</p>
+      </div>
+      <div class="chapter-line"></div>
+    </div>
+
+    <div class="honors-grid">
+      <div class="honor-card reveal">
+        <div class="honor-glow"></div>
+        <div class="honor-icon">🏆</div>
+        <div class="honor-title">Employee of the Month</div>
+        <div class="honor-desc">June 2024 · August 2024<br>DXC Technology</div>
+      </div>
+      <div class="honor-card reveal">
+        <div class="honor-glow"></div>
+        <div class="honor-icon">🤝</div>
+        <div class="honor-title">FY24 H1 Collaborators Award</div>
+        <div class="honor-desc">Recognized for exceptional<br>teamwork & collaboration</div>
+      </div>
+      <div class="honor-card reveal">
+        <div class="honor-glow"></div>
+        <div class="honor-icon">⚡</div>
+        <div class="honor-title">DXC India Quarterly Champs</div>
+        <div class="honor-desc">Quarterly performance<br>excellence recognition</div>
+      </div>
+      <div class="honor-card reveal">
+        <div class="honor-glow"></div>
+        <div class="honor-icon">📸</div>
+        <div class="honor-title">DXC Utsav Winner</div>
+        <div class="honor-desc">Champion in Photography<br>&amp; Poster Making</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="chapter-header reveal" style="justify-content:center;">
+      <div class="chapter-number">CHAPTER VI</div>
+      <div>
+        <h2 class="chapter-title">Summon the Samurai</h2>
+        <p class="chapter-subtitle">召喚 — Send a Message to the Warrior</p>
+      </div>
+      <div class="chapter-line"></div>
+    </div>
+
+    <span class="contact-kanji reveal">呼</span>
+    <p class="contact-text reveal">
+      The samurai's quest continues...<br>
+      Should you seek a warrior of the frontend arts,<br>
+      send your summons — the code samurai shall answer.
+    </p>
+    <div class="contact-links reveal">
+      <a href="mailto:rajeev60808331@gmail.com" class="contact-link">
+        <span class="contact-link-icon">✉</span>
+        rajeev60808331@gmail.com
+      </a>
+      <a href="tel:+917389657681" class="contact-link">
+        <span class="contact-link-icon">☎</span>
+        +91 7389657681
+      </a>
+      <a href="#" class="contact-link">
+        <span class="contact-link-icon">🌐</span>
+        Hyderabad, India
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    <span>侍</span> — Rajeev Singh · The Code Samurai Chronicles — 
+    <span>Crafted with ⚔ and React.js</span> — 
+    © 2026
+  </p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorDot = document.getElementById('cursorDot');
+  let mouseX = 0, mouseY = 0;
+  let curX = 0, curY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursorDot.style.left = mouseX + 'px';
+    cursorDot.style.top = mouseY + 'px';
+  });
+
+  function animateCursor() {
+    curX += (mouseX - curX) * 0.15;
+    curY += (mouseY - curY) * 0.15;
+    cursor.style.left = curX + 'px';
+    cursor.style.top = curY + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform = 'translate(-50%, -50%) scale(1.8)');
+    el.addEventListener('mouseleave', () => cursor.style.transform = 'translate(-50%, -50%) scale(1)');
+  });
+
+  // Particles
+  const particlesContainer = document.getElementById('particles');
+  const colors = ['#ffd60a', '#e63946', '#ffb3c6', '#00f5ff', '#7b2fff'];
+
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 1;
+    p.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration: ${Math.random() * 15 + 8}s;
+      animation-delay: ${Math.random() * 10}s;
+      box-shadow: 0 0 ${size * 2}px currentColor;
+    `;
+    particlesContainer.appendChild(p);
+  }
+
+  // Intersection Observer for reveal animations
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
